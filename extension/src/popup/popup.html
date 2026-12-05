@@ -8,33 +8,35 @@
 </head>
 <body>
   <header class="head">
-    <div class="brand">
-      <span class="mark" aria-hidden="true">✦</span>
-      <strong>AI TIDY</strong>
+    <span class="mark" aria-hidden="true">✦</span>
+    <div class="head-text">
+      <strong data-i18n="title">AI Tidy 数据清洗</strong>
+      <small data-i18n="subtitle">装上就自动工作，你不用做任何设置</small>
     </div>
-    <label class="switch" title="Toggle">
-      <input id="masterToggle" type="checkbox" checked />
-      <span class="slider"></span>
-    </label>
   </header>
 
-  <section class="hero-metric">
+  <section class="metric-card">
     <strong id="savedTokens">0</strong>
-    <span data-i18n="savedTokens">tokens saved</span>
+    <span data-i18n="metricLabel">次清洗已帮你省下 token</span>
   </section>
 
-  <label class="file-pick">
-    <span data-i18n="chooseFile">选择文件</span>
-    <input id="popupFile" type="file" />
-  </label>
-  <div id="popupResult" class="popup-result"></div>
-  <button id="copyFileBtn" class="copy-file" type="button" data-i18n="copyResult">复制</button>
+  <button id="statusRow" class="status-row" type="button">
+    <span class="dot"></span>
+    <span data-i18n="status">正常粘贴或上传就行，我会自动清洗 · 点击可选文件</span>
+  </button>
+  <input id="popupFile" type="file" hidden />
+  <div id="popupResult" class="popup-result" hidden></div>
+  <button id="copyFileBtn" class="copy-file" type="button" data-i18n="copyResult" hidden>复制结果</button>
 
-  <div id="siteSection" class="site-section">
+  <div id="siteSection" class="site-section" hidden>
     <div id="siteList" class="site-list"></div>
   </div>
 
-  <button id="clearBtn" class="clear-link" type="button" data-i18n="clear">清空</button>
+  <hr />
+  <div class="actions">
+    <button id="clearBtn" type="button" data-i18n="clear">清空记录</button>
+    <a href="https://bugdealer996.github.io/ai-data-cleaning/" target="_blank" rel="noopener" data-i18n="website">查看介绍网页</a>
+  </div>
 
   <script src="../shared/cleaner.js"></script>
   <script src="../shared/tokenizer.js"></script>

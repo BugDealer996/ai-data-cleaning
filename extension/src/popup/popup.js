@@ -9,28 +9,26 @@
 
   var I18N = {
     zh: {
-      savedTokens: '已节省 token', chooseFile: '选择文件，自动清洗',
-      copyResult: '复制结果', clear: '清空记录',
-      parsing: '解析中…', fileDone: '−', fileFail: '无法解析',
-      confirmClear: '清空所有记录？'
+      title: 'AI Tidy 数据清洗', subtitle: '装上就自动工作，你不用做任何设置',
+      metricLabel: '次清洗已帮你省下 token', status: '正常粘贴或上传就行，我会自动清洗 · 点击可选文件',
+      copyResult: '复制结果', clear: '清空记录', website: '查看介绍网页',
+      parsing: '解析中…', fileFail: '无法解析，请换一个文件'
     },
     en: {
-      savedTokens: 'tokens saved', chooseFile: 'Choose a file to clean',
-      copyResult: 'Copy result', clear: 'Clear history',
-      parsing: 'Parsing…', fileDone: '−', fileFail: 'Unreadable file',
-      confirmClear: 'Clear all records?'
+      title: 'AI Tidy', subtitle: 'Works automatically once installed. No setup needed.',
+      metricLabel: 'cleanups have saved you tokens', status: 'Just paste or upload — I clean it for you · click to choose a file',
+      copyResult: 'Copy result', clear: 'Clear history', website: 'View website',
+      parsing: 'Parsing…', fileFail: 'Could not read this file'
     }
   };
 
   var lang = navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
   var t = I18N[lang];
 
-  function applyI18n() {
-    document.querySelectorAll('[data-i18n]').forEach(function (el) {
-      var key = el.getAttribute('data-i18n');
-      if (t[key]) el.textContent = t[key];
-    });
-  }
+  document.querySelectorAll('[data-i18n]').forEach(function (el) {
+    var key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
 
   function load() {
     storage.getHistory().then(function (all) {
@@ -42,10 +40,8 @@
       box.innerHTML = '';
       if (!records.length) {
         section.hidden = true;
-        document.getElementById('clearBtn').hidden = true;
         return;
       }
-
       var used = {};
       records.forEach(function (r) {
         var id = r.siteId || 'unknown';
@@ -67,53 +63,44 @@
         box.appendChild(row);
       });
       section.hidden = false;
-      document.getElementById('clearBtn').hidden = false;
     });
   }
 
-  document.getElementById('masterToggle').addEventListener('change', function (e) {
-    storage.setSettings({ enabled: e.target.checked });
-  });
-
   document.getElementById('clearBtn').addEventListener('click', function () {
-    if (window.confirm(t.confirmClear)) storage.clearHistory().then(load);
+    if (window.confirm(lang === 'zh' ? '清空所有记录？' : 'Clear all records?')) storage.clearHistory().then(load);
   });
 
   var popupFile = document.getElementById('popupFile');
   var popupResult = document.getElementById('popupResult');
   var copyFileBtn = document.getElementById('copyFileBtn');
-  popupResult.hidden = true;
-  copyFileBtn.hidden = true;
+
+  document.getElementById('statusRow').addEventListener('click', function () { popupFile.click(); });
 
   popupFile.addEventListener('change', function () {
     var file = popupFile.files && popupFile.files[0];
     if (!file || !fileParser) return;
     popupResult.hidden = false;
     popupResult.textContent = t.parsing;
-    fileParser.parseFile(file, {
-      workerSrc: chrome.runtime.getURL('vendor/pdf.worker.min.js')
-    }).then(function (parsed) {
-      var cleaned = cleaner.cleanText(parsed.text || '');
-      if (!cleaned.trim()) {
-        popupResult.textContent = t.fileFail;
-        return;
-      }
-      lastCleaned = cleaned;
-      var stats = tokenizer.estimateSaving(parsed.text || '', cleaned);
-      popupResult.textContent = t.fileDone + ' ' + stats.savedTokens + ' tokens · ' + cleaned.slice(0, 100);
-      copyFileBtn.hidden = false;
-      storage.addRecord({
-        source: 'extension', siteId: 'popup', siteName: lang === 'zh' ? '弹窗' : 'Popup',
-        conversationId: 'popup', beforeTokens: stats.beforeTokens, afterTokens: stats.afterTokens,
-        savedTokens: stats.savedTokens, savedPercent: stats.savedPercent, fileName: file.name
-      }).then(load);
-    }).catch(function () { popupResult.textContent = t.fileFail; });
+    fileParser.parseFile(file, { workerSrc: chrome.runtime.getURL('vendor/pdf.worker.min.js') })
+      .then(function (parsed) {
+        var cleaned = cleaner.cleanText(parsed.text || '');
+        if (!cleaned.trim()) { popupResult.textContent = t.fileFail; return; }
+        lastCleaned = cleaned;
+        var stats = tokenizer.estimateSaving(parsed.text || '', cleaned);
+        popupResult.textContent = '−' + stats.savedTokens + ' tokens · ' + cleaned.slice(0, 100);
+        copyFileBtn.hidden = false;
+        storage.addRecord({
+          source: 'extension', siteId: 'popup', siteName: lang === 'zh' ? '弹窗' : 'Popup',
+          conversationId: 'popup', beforeTokens: stats.beforeTokens, afterTokens: stats.afterTokens,
+          savedTokens: stats.savedTokens, savedPercent: stats.savedPercent, fileName: file.name
+        }).then(load);
+      })
+      .catch(function () { popupResult.textContent = t.fileFail; });
   });
 
   copyFileBtn.addEventListener('click', function () {
     if (lastCleaned && navigator.clipboard) navigator.clipboard.writeText(lastCleaned);
   });
 
-  applyI18n();
   load();
 })();
