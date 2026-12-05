@@ -59,3 +59,15 @@ test('diffStats reports removed characters and percentage', () => {
   assert.equal(stats.removedChars, 2);
   assert.equal(stats.removedPercent, 40);
 });
+
+test('inspectChanges stores counts and numeric spots, never source text', () => {
+  const raw = 'ab\u200bcd   \n\n\n<div>hi</div>';
+  const info = cleaner.inspectChanges(raw);
+  assert.equal(info.counts.zeroWidth, 1);
+  assert.equal(info.counts.trailingSpaces, 1);
+  assert.equal(info.counts.blankLines, 1);
+  assert.equal(info.counts.htmlTags, 2);
+  assert.ok(info.spots.length > 0);
+  assert.ok(info.spots.every((spot) => spot.length === 3 && typeof spot[1] === 'number' && typeof spot[2] === 'number'));
+  assert.ok(!JSON.stringify(info).includes('\u200b'));
+});

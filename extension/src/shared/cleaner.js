@@ -146,11 +146,53 @@
     };
   }
 
+  /**
+   * Lightweight change fingerprint for history rows: counts plus at most 8
+   * character ranges where noise was found. No source text is stored.
+   */
+  function inspectChanges(raw, options) {
+    var text = raw == null ? '' : String(raw);
+    var opts = options || {};
+    var counts = {
+      zeroWidth: 0, variationSelectors: 0, exoticSpaces: 0,
+      lineSeparators: 0, trailingSpaces: 0, blankLines: 0, htmlTags: 0
+    };
+    var spots = [];
+
+    function scan(kind, pattern) {
+      var flags = pattern.flags != null ? pattern.flags : 'g';
+      if (flags.indexOf('g') < 0) flags += 'g';
+      var re = new RegExp(pattern.source, flags);
+      var match;
+      var count = 0;
+      while ((match = re.exec(text)) !== null) {
+        count += 1;
+        if (spots.length < 8) spots.push([kind, match.index, match.index + match[0].length]);
+        if (match[0].length === 0) re.lastIndex += 1;
+      }
+      return count;
+    }
+
+    counts.zeroWidth = scan('zero', ZERO_WIDTH_RE);
+    counts.variationSelectors = scan('variation', VARIATION_SELECTOR_RE);
+    counts.exoticSpaces = scan('space', EXOTIC_SPACE_RE);
+    counts.lineSeparators = scan('sep', LINE_SEPARATOR_RE);
+    counts.trailingSpaces = scan('trail', /[\t ]+$/gm);
+    counts.blankLines = scan('blank', /\n{3,}/g);
+    if (opts.html || looksLikeHtml(text)) {
+      counts.htmlTags = scan('html', /<\/?[a-zA-Z][^>]*>/g);
+    }
+
+    spots.sort(function (a, b) { return a[1] - b[1]; });
+    return { counts: counts, spots: spots.slice(0, 8) };
+  }
+
   return {
     cleanText: cleanText,
     htmlToText: htmlToText,
     fromClipboard: fromClipboard,
     diffStats: diffStats,
+    inspectChanges: inspectChanges,
     looksLikeHtml: looksLikeHtml
   };
 });

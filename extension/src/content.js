@@ -125,17 +125,7 @@
     // Keep the persisted record intentionally small: IDs, timestamp and numbers only.
     // No original text, no cleaned text, no HTML is ever written to storage.
     var tokenStats = tokenizer.estimateSaving(payload.text, cleaned);
-
-    storage.addRecord({
-      source: 'extension',
-      siteId: site.id,
-      siteName: site.name,
-      conversationId: sites.conversationId(window.location.href),
-      beforeTokens: tokenStats.beforeTokens,
-      afterTokens: tokenStats.afterTokens,
-      savedTokens: tokenStats.savedTokens,
-      savedPercent: tokenStats.savedPercent
-    });
+    recordCleanup('paste', payload.text, cleaned, tokenStats);
 
     showToast(tokenStats.savedTokens);
   }
@@ -161,9 +151,11 @@
     return String(name || 'file').replace(/\.[^.]+$/, '');
   }
 
-  function recordFileSaving(file, rawText, cleaned, stats) {
-    storage.addRecord({
-      source: 'extension',
+  function recordCleanup(source, raw, cleaned, stats, extra) {
+    var chars = cleaner.diffStats ? cleaner.diffStats(raw, cleaned) : { removedChars: 0 };
+    var inspect = cleaner.inspectChanges ? cleaner.inspectChanges(raw) : { counts: {}, spots: [] };
+    var record = {
+      source: source,
       siteId: site.id,
       siteName: site.name,
       conversationId: sites.conversationId(window.location.href),
@@ -171,9 +163,16 @@
       afterTokens: stats.afterTokens,
       savedTokens: stats.savedTokens,
       savedPercent: stats.savedPercent,
-      fileName: file.name,
-      fileType: (file.name.match(/\.([^.]+)$/) || [])[1] || 'txt'
-    });
+      beforeChars: chars.beforeChars,
+      afterChars: chars.afterChars,
+      removedChars: chars.removedChars,
+      details: inspect.counts,
+      spots: inspect.spots
+    };
+    if (extra) {
+      Object.keys(extra).forEach(function (key) { record[key] = extra[key]; });
+    }
+    storage.addRecord(record);
   }
 
   function processFiles(files) {
@@ -200,7 +199,10 @@
           var stats = tokenizer.estimateSaving(raw, cleaned);
           totalSaved += stats.savedTokens;
           output[index] = new File([cleaned], baseName(file.name) + '.txt', { type: 'text/plain' });
-          recordFileSaving(file, raw, cleaned, stats);
+          recordCleanup('upload', raw, cleaned, stats, {
+            fileName: file.name,
+            fileType: (file.name.match(/\.([^.]+)$/) || [])[1] || 'txt'
+          });
         }).catch(function () {
           // Keep the original file when parsing fails; never block the user's upload.
         });
@@ -322,16 +324,7 @@
       var stats = tokenizer.estimateSaving(raw, cleaned);
       if (!replaceEditableText(el, cleaned)) return;
       saved += stats.savedTokens;
-      storage.addRecord({
-        source: 'input',
-        siteId: site.id,
-        siteName: site.name,
-        conversationId: sites.conversationId(window.location.href),
-        beforeTokens: stats.beforeTokens,
-        afterTokens: stats.afterTokens,
-        savedTokens: stats.savedTokens,
-        savedPercent: stats.savedPercent
-      });
+      recordCleanup('input', raw, cleaned, stats);
     });
     return saved;
   }
