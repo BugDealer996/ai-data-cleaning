@@ -115,6 +115,53 @@
   var cleanOutput = document.getElementById('cleanOutput');
   var scanWrap = document.querySelector('.scan-wrap');
 
+  /* Playful hero demo: the cleaning workbench types like a real input. */
+  function startHeroTyping() {
+    var rawEl = document.getElementById('heroRaw');
+    var cleanEl = document.getElementById('heroClean');
+    var band = document.querySelector('.filter-band');
+    var noise = document.querySelector('.noise-tag');
+    if (!rawEl || !cleanEl || !band) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var rawText = rawEl.textContent;
+    var cleanText = cleanEl.textContent;
+    var caret = document.createElement('span');
+    caret.className = 'caret';
+
+    function type(el, text, done) {
+      var i = 0;
+      el.textContent = '';
+      el.appendChild(caret);
+      var timer = setInterval(function () {
+        i += 1;
+        el.textContent = text.slice(0, i);
+        el.appendChild(caret);
+        if (i >= text.length) {
+          clearInterval(timer);
+          setTimeout(done, 700);
+        }
+      }, 34);
+    }
+
+    function cycle() {
+      band.classList.remove('active');
+      if (noise) noise.classList.remove('hidden');
+      cleanEl.textContent = '';
+      type(rawEl, rawText, function () {
+        band.classList.add('active');
+        if (noise) noise.classList.add('hidden');
+        setTimeout(function () {
+          band.classList.remove('active');
+          type(cleanEl, cleanText, function () {
+            setTimeout(cycle, 2200);
+          });
+        }, 900);
+      });
+    }
+    setTimeout(cycle, 600);
+  }
+
   function animate(el, target, suffix) {
     var startTime = performance.now();
     function frame(now) {
@@ -241,4 +288,5 @@
   if (glow) glow.style.pointerEvents = 'none';
 
   applyI18n();
+  startHeroTyping();
 })();

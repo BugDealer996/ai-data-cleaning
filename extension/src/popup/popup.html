@@ -10,10 +10,7 @@
   <header class="head">
     <div class="brand">
       <span class="mark" aria-hidden="true">✦</span>
-      <div>
-        <strong>AI TIDY</strong>
-        <small data-i18n="subtitle">本地粘贴清洗 · 零上传</small>
-      </div>
+      <strong>AI TIDY</strong>
     </div>
     <label class="switch" title="Toggle">
       <input id="masterToggle" type="checkbox" checked />
@@ -22,43 +19,22 @@
   </header>
 
   <section class="hero-metric">
-    <span class="metric-label" data-i18n="savedTokens">节省 token</span>
     <strong id="savedTokens">0</strong>
-    <div class="metric-row">
-      <div><span data-i18n="avgSaved">平均节省</span><b id="avgSaved">0%</b></div>
-      <div><span data-i18n="records">清洗次数</span><b id="records">0</b></div>
-    </div>
+    <span data-i18n="savedTokens">tokens saved</span>
   </section>
 
-  <section class="block">
-    <div class="block-title"><span data-i18n="quickClean">直接清洗文件</span></div>
-    <label class="file-pick">
-      <span data-i18n="chooseFile">选择文件，自动清洗</span>
-      <input id="popupFile" type="file" />
-    </label>
-    <div id="popupResult" class="popup-result" data-i18n="fileHint">在 AI 网站上传文件也会自动清洗</div>
-    <button id="copyFileBtn" class="copy-file" type="button" data-i18n="copyResult">复制清洗结果</button>
-  </section>
+  <label class="file-pick">
+    <span data-i18n="chooseFile">选择文件</span>
+    <input id="popupFile" type="file" />
+  </label>
+  <div id="popupResult" class="popup-result"></div>
+  <button id="copyFileBtn" class="copy-file" type="button" data-i18n="copyResult">复制</button>
 
-  <section class="block">
-    <div class="block-title">
-      <span data-i18n="sites">生效网站</span>
-      <button id="clearBtn" class="link" type="button" data-i18n="clear">清空记录</button>
-    </div>
+  <div id="siteSection" class="site-section">
     <div id="siteList" class="site-list"></div>
-    <label class="extra-toggle">
-      <span data-i18n="fileClean">清洗上传文件</span>
-      <input id="fileToggle" type="checkbox" checked />
-    </label>
-  </section>
+  </div>
 
-  <section class="block">
-    <div class="block-title"><span data-i18n="history">历史记录</span></div>
-    <div id="siteFilters" class="filters"></div>
-    <div id="historyList" class="history"></div>
-  </section>
-
-  <footer data-i18n="footer">仅在当前 AI 页面生效 · 数据只保存在本机</footer>
+  <button id="clearBtn" class="clear-link" type="button" data-i18n="clear">清空</button>
 
   <script src="../shared/cleaner.js"></script>
   <script src="../shared/tokenizer.js"></script>

@@ -11,69 +11,49 @@
 
 * { box-sizing: border-box; }
 body {
-  position: relative;
-  width: 360px; margin: 0; padding: 18px;
+  width: 320px; margin: 0; padding: 18px;
   background: var(--bg); color: var(--text);
   font: 12px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
 }
-.head { display: flex; align-items: center; justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: 10px; }
-.brand .mark {
-  display: grid; place-items: center; width: 32px; height: 32px;
-  border-radius: 9px; background: var(--brand); color: #fff; font-size: 15px;
-}
-.brand strong { display: block; font-size: 13px; letter-spacing: -.01em; }
-.brand small { display: block; color: var(--muted); font-size: 10px; }
+[hidden] { display: none !important; }
 
-.switch { position: relative; width: 36px; height: 20px; flex: none; }
+.head { display: flex; align-items: center; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand .mark {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 8px; background: var(--brand); color: #fff; font-size: 13px;
+}
+.brand strong { font-size: 12px; letter-spacing: .02em; }
+
+.switch { position: relative; width: 34px; height: 19px; flex: none; }
 .switch input { opacity: 0; width: 0; height: 0; }
 .slider { position: absolute; inset: 0; border-radius: 999px; background: var(--surface-2); cursor: pointer; transition: background .2s; }
 .slider::before {
-  content: ""; position: absolute; width: 14px; height: 14px; left: 3px; top: 3px;
+  content: ""; position: absolute; width: 13px; height: 13px; left: 3px; top: 3px;
   border-radius: 50%; background: #fff; transition: transform .2s;
   box-shadow: 0 1px 3px rgba(0,0,0,.18);
 }
 .switch input:checked + .slider { background: var(--brand); }
-.switch input:checked + .slider::before { transform: translateX(16px); }
+.switch input:checked + .slider::before { transform: translateX(15px); }
 
-.hero-metric { margin: 22px 0 24px; padding: 18px; border-radius: 14px; background: var(--surface); }
-.metric-label { display: block; color: var(--muted); font-size: 10px; }
-.hero-metric > strong { display: block; margin-top: 4px; font-size: 38px; line-height: 1; letter-spacing: -.04em; }
-.metric-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-.metric-row div { display: flex; align-items: baseline; justify-content: space-between; }
-.metric-row span { color: var(--muted); font-size: 10px; }
-.metric-row b { font-size: 13px; color: var(--brand); }
+.hero-metric { margin: 20px 0 16px; }
+.hero-metric > strong { display: block; font-size: 40px; line-height: 1; letter-spacing: -.04em; }
+.hero-metric > span { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
 
-.block { margin-top: 18px; }
-.block-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; color: var(--muted); font-size: 10px; }
-.link { border: 0; background: none; color: var(--brand); cursor: pointer; font-size: 10px; }
-.link:hover { text-decoration: underline; }
-
-.site-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.site-row { padding: 7px 9px; border-radius: 9px; background: var(--surface); }
-.site-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-.site-row input { accent-color: var(--brand); }
-.extra-toggle { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; padding: 8px 9px; border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 11px; cursor: pointer; }
-.extra-toggle input { accent-color: var(--brand); }
-.file-pick { display:flex; align-items:center; justify-content:center; gap:8px; padding:14px; border-radius:10px; background:var(--brand-soft); color:var(--brand); font-size:12px; font-weight:700; cursor:pointer; text-align:center; }
-.file-pick input { position:absolute; width:1px; height:1px; opacity:0; }
-.popup-result { margin-top:8px; padding:10px; border-radius:9px; background:var(--surface); color:var(--muted); font-size:11px; max-height:70px; overflow:auto; white-space:pre-wrap; }
-.copy-file { width:100%; margin-top:8px; padding:9px; border:0; border-radius:9px; background:var(--brand); color:#fff; font-size:11px; font-weight:700; cursor:pointer; }
-.copy-file:disabled { opacity:.45; cursor:default; }
-
-.filters { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-.filter {
-  padding: 4px 9px; border-radius: 999px; border: 0;
-  background: var(--surface); color: var(--muted); font-size: 10px; cursor: pointer;
+.file-pick {
+  display: block; padding: 13px; border-radius: 10px; text-align: center;
+  background: var(--brand-soft); color: var(--brand); font-size: 12px; font-weight: 700; cursor: pointer;
 }
-.filter.active { background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.file-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.popup-result { margin-top: 8px; padding: 10px; border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 11px; max-height: 64px; overflow: auto; word-break: break-word; }
+.copy-file { width: 100%; margin-top: 8px; padding: 9px; border: 0; border-radius: 9px; background: var(--brand); color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; }
 
-.history { max-height: 190px; overflow: auto; display: grid; gap: 6px; }
-.group { padding: 10px 12px; border-radius: 10px; background: var(--surface); }
+.site-section { margin-top: 18px; }
+.site-list { display: grid; gap: 6px; }
+.group { padding: 9px 11px; border-radius: 9px; background: var(--surface); }
 .group-head { display: flex; justify-content: space-between; gap: 8px; }
 .group-head strong { font-size: 11px; }
 .group-head span { color: var(--brand); font-weight: 750; }
-.group-meta { margin-top: 2px; color: var(--muted); font-size: 9px; word-break: break-all; }
-.empty { padding: 18px; text-align: center; color: var(--muted); border-radius: 10px; background: var(--surface); }
 
-footer { margin-top: 18px; color: var(--muted); font-size: 9px; text-align: center; }
+.clear-link { display: block; margin: 16px auto 0; border: 0; background: none; color: var(--muted); font-size: 10px; cursor: pointer; }
+.clear-link:hover { color: var(--brand); }
