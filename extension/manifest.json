@@ -46,13 +46,22 @@
         "https://gemini.google.com/*"
       ],
       "js": [
+        "vendor/pako.min.js",
+        "vendor/pdf.min.js",
         "src/shared/cleaner.js",
         "src/shared/tokenizer.js",
         "src/shared/sites.js",
         "src/shared/storage.js",
+        "src/shared/fileParser.js",
         "src/content.js"
       ],
       "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["vendor/pdf.worker.min.js"],
+      "matches": ["<all_urls>"]
     }
   ]
 }

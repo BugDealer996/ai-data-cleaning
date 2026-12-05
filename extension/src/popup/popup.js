@@ -8,7 +8,7 @@
     zh: {
       title: 'AI Tidy', subtitle: '本地粘贴清洗 · 零上传',
       savedTokens: '节省 token', avgSaved: '平均节省', records: '清洗次数',
-      sites: '生效网站', clear: '清空记录', history: '历史记录',
+      sites: '生效网站', clear: '清空记录', history: '历史记录', fileClean: '清洗上传文件（PDF / Office / 文本）',
       footer: '仅在当前 AI 页面生效 · 数据只保存在本机',
       empty: '还没有清洗记录，去 AI 页面粘贴一段带格式的文字试试。',
       all: '全部', times: '次清洗', tokens: 'tokens'
@@ -16,7 +16,7 @@
     en: {
       title: 'AI Tidy', subtitle: 'Local paste cleanup · zero uploads',
       savedTokens: 'Tokens saved', avgSaved: 'Avg. saved', records: 'Cleanups',
-      sites: 'Active sites', clear: 'Clear history', history: 'History',
+      sites: 'Active sites', clear: 'Clear history', history: 'History', fileClean: 'Clean uploaded files (PDF / Office / text)',
       footer: 'Active on the current AI page only · stored locally',
       empty: 'No records yet. Paste formatted text into an AI chat to begin.',
       all: 'All', times: 'cleanups', tokens: 'tokens'
@@ -137,6 +137,7 @@
         : records.filter(function (r) { return (r.siteId || 'unknown') === activeFilter; });
       var master = document.getElementById('masterToggle');
       master.checked = settings.enabled;
+      document.getElementById('fileToggle').checked = settings.fileUploadClean !== false;
       renderSites(settings);
       renderFilters(records);
       renderHistory(visible);
@@ -145,6 +146,10 @@
 
   document.getElementById('masterToggle').addEventListener('change', function (e) {
     storage.setSettings({ enabled: e.target.checked }).then(load);
+  });
+
+  document.getElementById('fileToggle').addEventListener('change', function (e) {
+    storage.setSettings({ fileUploadClean: e.target.checked }).then(load);
   });
 
   document.getElementById('clearBtn').addEventListener('click', function () {

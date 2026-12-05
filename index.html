@@ -37,7 +37,7 @@
       <h1 data-i18n-html="heroTitle">别再为隐形垃圾<br /><span class="grad">浪费 token。</span></h1>
       <p class="hero-desc" data-i18n="heroDesc">从网页、PDF 或聊天记录复制来的文字，常带着隐藏标签、重复空行和零宽字符。AI Tidy 在你粘贴的一瞬间把它们剥掉，只留下真正要发送给模型的内容。</p>
       <div class="hero-buttons">
-        <a class="btn btn-primary" href="#demo"><span data-i18n="heroTry">在线试一试</span> →</a>
+        <a class="btn btn-primary" href="ai-data-cleaning-extension.zip" download><span data-i18n="heroDownload">下载插件 ZIP</span> ↓</a>
         <a class="btn btn-ghost" href="https://github.com/BugDealer996/ai-data-cleaning" target="_blank" rel="noopener" data-i18n="heroGh">查看源码</a>
       </div>
       <div class="hero-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="heroNote">无需账号 · 无需密钥 · 数据永不离开浏览器</span></div>
@@ -89,10 +89,10 @@
     <div class="demo-grid">
       <div class="demo">
         <h3><span class="num">1</span><span data-i18n="inputLabel">原始内容</span></h3>
-        <p data-i18n="d1d">粘贴带格式的文字，或者拖入 txt / md / html 文件。</p>
+        <p data-i18n="d1d">粘贴带格式的文字，或者拖入 PDF / Word / Excel / PPT / txt / md / html 文件。</p>
         <div id="dropZone" class="drop-zone">
           <textarea id="rawInput" spellcheck="false" data-i18n-placeholder="inputPlaceholder" placeholder="粘贴或拖入 txt / md / html 文件…"></textarea>
-          <div class="drop-hint"><span data-i18n="dropHint">拖放文件到此处，或点击选择</span><input id="fileInput" type="file" accept=".txt,.md,.markdown,.html,.htm" /></div>
+          <div class="drop-hint"><span data-i18n="dropHint">拖放文件到此处，或点击选择</span><input id="fileInput" type="file" accept=".txt,.md,.markdown,.csv,.html,.htm,.docx,.xlsx,.pptx,.pdf" /></div>
         </div>
         <div class="demo-actions"><button class="btn btn-primary" id="cleanBtn" type="button"><span data-i18n="cleanNow">开始清洗</span> →</button><button class="btn btn-ghost" id="sampleBtn" type="button" data-i18n="loadSample">载入示例</button><button class="btn btn-ghost" id="resetBtn" type="button" data-i18n="reset">清空</button></div>
       </div>
@@ -115,7 +115,7 @@
   <section id="install"><div class="wrap">
     <div class="sec-head"><div class="kicker" data-i18n="ik">GET STARTED</div><h2 data-i18n="it">三步装好，之后自动工作</h2><p data-i18n="id">无需编译，无需命令行，直接在 Chrome 中加载即可。</p></div>
     <div class="steps">
-      <div class="step"><h3 data-i18n="s1t">下载项目</h3><p data-i18n="s1d">从 GitHub 下载仓库，解压后找到含 manifest.json 的 extension 文件夹。</p><div class="code">extension/</div></div>
+      <div class="step"><h3 data-i18n="s1t">下载插件</h3><p data-i18n="s1d">点页面上的下载按钮拿到 ZIP，解压后得到含 manifest.json 的 extension 文件夹。</p><div class="code">extension/</div></div>
       <div class="step"><h3 data-i18n="s2t">加载到 Chrome</h3><p data-i18n="s2d">打开扩展页面，开启开发者模式，点击「加载已解压的扩展程序」并选择文件夹。</p><div class="code">chrome://extensions</div></div>
       <div class="step"><h3 data-i18n="s3t">在 AI 页面粘贴</h3><p data-i18n="s3d">支持 DeepSeek、ChatGPT、Claude、Gemini 等；插件会自动清洗并记录节省。</p><div class="code">chat.deepseek.com</div></div>
     </div>
@@ -127,13 +127,14 @@
       <details><summary data-i18n="q1">会上传我粘贴的内容吗？</summary><p data-i18n="a1">不会。清洗、token 估算和历史记录全部在本机完成，插件不发起任何网络请求，也不申请剪贴板读取权限。</p></details>
       <details><summary data-i18n="q2">支持哪些 AI 网站？</summary><p data-i18n="a2">内置 DeepSeek、ChatGPT、Claude、Kimi、通义、文心一言、豆包和 Gemini。每家都能在插件弹窗里单独开关，新增站点只需改一处配置。</p></details>
       <details><summary data-i18n="q3">历史记录会保存原文吗？</summary><p data-i18n="a3">不会。每条记录只有站点 ID、对话 ID、时间戳和几个数字，最多保留 200 条；你也可以在弹窗里一键清空。</p></details>
+      <details><summary data-i18n="q4">支持哪些文件？</summary><p data-i18n="a4">PDF、docx、xlsx、pptx、txt、md、csv、html。全部在浏览器本地解析；扫描版图片 PDF 没有文字层，需要先做 OCR。</p></details>
     </div>
   </div></section>
 
   <div class="cta"><div class="wrap">
     <h2 data-i18n="ct">开源、免费、即刻可用</h2>
-    <p data-i18n="cd">克隆仓库加载插件，或者去 GitHub 点个 Star。</p>
-    <a class="btn btn-primary dl-btn" href="https://github.com/BugDealer996/ai-data-cleaning" target="_blank" rel="noopener" data-i18n="cb">前往 GitHub</a>
+    <p data-i18n="cd">下载 ZIP 解压后，在 Chrome 扩展页加载即可。</p>
+    <a class="btn btn-primary dl-btn" href="ai-data-cleaning-extension.zip" download><span data-i18n="cb">下载插件 ZIP</span> ↓</a>
     <div class="dl-note" data-i18n="dn">纯本地运行 · 无 API 调用 · MIT 开源</div>
   </div></div>
 
@@ -143,6 +144,9 @@
   <script src="extension/src/shared/tokenizer.js"></script>
   <script src="extension/src/shared/sites.js"></script>
   <script src="extension/src/shared/storage.js"></script>
+  <script src="extension/vendor/pako.min.js"></script>
+  <script src="extension/vendor/pdf.min.js"></script>
+  <script src="extension/src/shared/fileParser.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

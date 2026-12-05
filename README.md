@@ -1,6 +1,6 @@
 # AI Tidy — 粘贴内容清洗
 
-一个完全本地运行的浏览器插件 + 介绍网页。它在你向 AI 网页粘贴内容时，剔除「隐形垃圾」（HTML 残留、零宽字符、重复空行、行尾空格），估算节省的 token，并按 **网站 + 对话** 留下轻量记录。
+一个完全本地运行的浏览器插件 + 介绍网页。它在你向 AI 网页粘贴内容或上传文件时，剔除「隐形垃圾」（HTML 残留、零宽字符、重复空行、行尾空格），估算节省的 token，并按 **网站 + 对话** 留下轻量记录。支持 PDF、docx、xlsx、pptx 与常见纯文本格式，全部在浏览器本地解析。
 
 **没有网络请求，没有 API 调用，不申请剪贴板权限，不保存任何原文。**
 
@@ -14,13 +14,15 @@
 ├── styles.css              # 网页样式
 ├── app.js                  # 网页交互与系统语言自动切换
 ├── favicon.svg             # 蓝色星星标签页图标
+├── ai-data-cleaning-extension.zip  # 网页下载用的插件包
 ├── extension/              # Chrome MV3 插件
 │   ├── manifest.json
 │   ├── background.js
+│   ├── vendor/                    # 本地 PDF / ZIP 解析依赖（pako、pdf.js）
 │   ├── src/
-│   │   ├── content.js             # 粘贴拦截、清洗、插入
+│   │   ├── content.js             # 粘贴与文件上传拦截、清洗、插入
 │   │   ├── popup/                 # 开关、站点筛选、历史统计
-│   │   └── shared/                # 清洗 / token 估算 / 站点表 / 存储
+│   │   └── shared/                # 清洗 / token 估算 / 站点表 / 存储 / 文件解析
 │   └── icons/
 └── tests/                  # Node 单元测试
 ```
@@ -33,16 +35,26 @@
 
 ### 安装插件
 
-1. 下载本仓库，打开 Chrome 的 `chrome://extensions`。
-2. 打开右上角「开发者模式」。
-3. 点击「加载已解压的扩展程序」，选择仓库里的 `extension/` 文件夹。
-4. 在支持的 AI 页面粘贴内容即可；点插件图标可开关总开关、按站点开关、筛选历史。
+1. 在介绍页点「下载插件 ZIP」，解压得到 `extension/` 文件夹。
+2. 打开 Chrome 的 `chrome://extensions`。
+3. 打开右上角「开发者模式」。
+4. 点击「加载已解压的扩展程序」，选择解压后的 `extension/` 文件夹。
+5. 在支持的 AI 页面粘贴内容或上传文件即可；点插件图标可开关总开关、文件上传清洗、按站点开关、筛选历史。
 
 ### 查看介绍页 / 在线演示
 
 线上地址：https://bugdealer996.github.io/ai-data-cleaning/
 
 页面按系统语言自动显示中文或英文，没有手动切换按钮。演示区的清洗、token 估算和历史记录同样只存在本机浏览器里。
+
+### 文件清洗
+
+网页演示区和插件都支持：PDF、docx、xlsx、pptx、txt、md、csv、html。
+
+- 全部在浏览器本地解析，不上传文件。
+- 插件在支持的 AI 站点拦截文件选择框与拖拽上传，把解析出的文字清洗后生成同名 `.txt` 文件交给网站；原格式排版不会保留。
+- 弹窗里可关闭「清洗上传文件」；解析失败时保留原文件，不阻断上传。
+- 扫描版图片 PDF 没有文字层，需先 OCR，暂不支持。
 
 ---
 
@@ -56,7 +68,7 @@
 
 ## 设计要点
 
-- **只在当前 AI 页面生效**：content script 仅注入支持站点，且只在捕获阶段处理粘贴到 `input` / `textarea` / `contenteditable` 的内容。
+- **只在当前 AI 页面生效**：content script 仅注入支持站点，且只在捕获阶段处理粘贴到 `input` / `textarea` / `contenteditable` 的内容和文件上传。
 - **保守降级**：优先 `text/plain`；拿不到才从 `text/html` 提取纯文本；两者都失败则完全不拦截。
 - **插入方式**：优先 `document.execCommand('insertText')` 保持光标与撤销栈；失败时回退到 `setRangeText` 或 Range/Selection 操作。
 - **token 估算**：本地启发式估算（CJK ≈ 1 token/字，拉丁字符 ≈ 0.25 token/字符），用于观察相对变化，不代表官方计费。
@@ -70,7 +82,7 @@
 node --test tests/*.test.cjs
 ```
 
-覆盖场景包括：零宽字符、HTML 降级提取、连续空行、行尾空格、token 估算、站点与对话分组。
+覆盖场景包括：零宽字符、HTML 降级提取、连续空行、行尾空格、token 估算、站点与对话分组，以及 docx / xlsx / pptx 的文字提取。
 
 ---
 

@@ -9,6 +9,7 @@
   var tokenizer = window.AITidyTokenizer;
   var storage = window.AITidyStorage;
   var sites = window.AITidySites;
+  var fileParser = window.AITidyFileParser;
 
   var site = sites && sites.match(window.location.href);
   if (!site || !cleaner || !tokenizer || !storage) return;
@@ -138,4 +139,119 @@
   }
 
   document.addEventListener('paste', onPaste, true);
+
+  /* ---------- File upload cleaning ---------- */
+
+  var processingUploads = false;
+
+  function fileWorkerSrc() {
+    if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.getURL) return '';
+    return chrome.runtime.getURL('vendor/pdf.worker.min.js');
+  }
+
+  function baseName(name) {
+    return String(name || 'file').replace(/\.[^.]+$/, '');
+  }
+
+  function recordFileSaving(file, rawText, cleaned, stats) {
+    storage.addRecord({
+      source: 'extension',
+      siteId: site.id,
+      siteName: site.name,
+      conversationId: sites.conversationId(window.location.href),
+      beforeTokens: stats.beforeTokens,
+      afterTokens: stats.afterTokens,
+      savedTokens: stats.savedTokens,
+      savedPercent: stats.savedPercent,
+      fileName: file.name,
+      fileType: (file.name.match(/\.([^.]+)$/) || [])[1] || 'txt'
+    });
+  }
+
+  function processFiles(files) {
+    if (!fileParser || processingUploads) return Promise.resolve(null);
+    var list = Array.prototype.slice.call(files || []);
+    var supported = list.filter(function (f) { return fileParser.isSupported(f.name); });
+    if (!supported.length) return Promise.resolve(null);
+
+    processingUploads = true;
+    var output = list.map(function (f) { return f; });
+    var totalSaved = 0;
+
+    var chain = Promise.resolve();
+    supported.forEach(function (file, index) {
+      chain = chain.then(function () {
+        return fileParser.parseFile(file, { workerSrc: fileWorkerSrc() }).then(function (parsed) {
+          var raw = parsed.text || '';
+          if (!raw.trim()) return;
+          var cleaned = cleaner.cleanText(raw);
+          if (!cleaned.trim()) return;
+          var stats = tokenizer.estimateSaving(raw, cleaned);
+          totalSaved += stats.savedTokens;
+          output[index] = new File([cleaned], baseName(file.name) + '.txt', { type: 'text/plain' });
+          recordFileSaving(file, raw, cleaned, stats);
+        }).catch(function () {
+          // Keep the original file when parsing fails; never block the user's upload.
+        });
+      });
+    });
+
+    return chain.then(function () {
+      processingUploads = false;
+      if (!totalSaved) return null;
+      showToast(totalSaved);
+      return output;
+    });
+  }
+
+  function canCleanFiles() {
+    return !!(fileParser && storage.isSiteEnabled(settings, site.id) && settings.fileUploadClean !== false);
+  }
+
+  function onFileChange(event) {
+    if (event.__aitidyHandled || !canCleanFiles()) return;
+    var input = event.target;
+    if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
+    if (!input.files || !input.files.length) return;
+
+    var original = Array.prototype.slice.call(input.files);
+    if (!original.some(function (f) { return fileParser.isSupported(f.name); })) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    processFiles(original).then(function (replacement) {
+      var use = replacement || original;
+      var dt = new DataTransfer();
+      use.forEach(function (f) { dt.items.add(f); });
+      try { input.files = dt.files; } catch (e) { /* keep original if assignment is blocked */ }
+      var next = new Event('change', { bubbles: true, cancelable: true });
+      next.__aitidyHandled = true;
+      input.dispatchEvent(next);
+    });
+  }
+
+  function onFileDrop(event) {
+    if (event.__aitidyHandled || !canCleanFiles()) return;
+    var dt = event.dataTransfer;
+    if (!dt || !dt.files || !dt.files.length) return;
+    var original = Array.prototype.slice.call(dt.files);
+    if (!original.some(function (f) { return fileParser.isSupported(f.name); })) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    processFiles(original).then(function (replacement) {
+      var use = replacement || original;
+      var nextDt = new DataTransfer();
+      use.forEach(function (f) { nextDt.items.add(f); });
+      var target = event.target && event.target.nodeType === 1 ? event.target : document.body;
+      var next = new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: nextDt });
+      next.__aitidyHandled = true;
+      target.dispatchEvent(next);
+    });
+  }
+
+  document.addEventListener('change', onFileChange, true);
+  document.addEventListener('drop', onFileDrop, true);
 })();

@@ -65,6 +65,8 @@ body {
 .site-row { padding: 7px 9px; border-radius: 9px; background: var(--surface); }
 .site-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .site-row input { accent-color: var(--brand); }
+.extra-toggle { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; padding: 8px 9px; border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 11px; cursor: pointer; }
+.extra-toggle input { accent-color: var(--brand); }
 
 .filters { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .filter {

@@ -19,6 +19,7 @@
   var DEFAULT_SETTINGS = {
     enabled: true,
     showToast: true,
+    fileUploadClean: true,
     siteEnabled: {}
   };
 
