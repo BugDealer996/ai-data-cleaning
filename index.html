@@ -48,8 +48,11 @@
       <div class="chat-card">
         <div class="chat-top"><div class="chat-dots"><i></i><i></i><i></i></div><span class="chat-title" data-i18n="cardTitle">清洗工作台</span><span class="chat-model" data-i18n="cardModel">LOCAL FILTER</span></div>
         <div class="chat-body">
-          <div class="bubble dirty">
-            <span class="bubble-label" data-i18n="rawText">原始输入</span>
+          <div class="bubble dirty" id="rawBubble">
+            <div class="bubble-head">
+              <span class="bubble-label" data-i18n="rawText">原始输入</span>
+              <span class="typing-badge"><i></i><i></i><i></i><span data-i18n="typing">正在输入</span></span>
+            </div>
             <pre id="heroRaw" data-i18n-html="rawDemo">&lt;div&gt;你好&#8203;，&nbsp;这是隐形垃圾&lt;/div&gt;
 &nbsp;
 &nbsp;
@@ -63,8 +66,11 @@
             <span class="filter-line"></span>
           </div>
 
-          <div class="bubble-clean">
-            <span class="bubble-label" data-i18n="cleanText">纯净输出</span>
+          <div class="bubble-clean" id="cleanBubble">
+            <div class="bubble-head">
+              <span class="bubble-label" data-i18n="cleanText">纯净输出</span>
+              <span class="typing-badge clean"><span data-i18n="cleaned">已清洗</span></span>
+            </div>
             <pre id="heroClean" data-i18n-html="cleanDemo">你好，这是隐形垃圾
 请帮我总结一下。</pre>
           </div>

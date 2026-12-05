@@ -15,6 +15,7 @@
       heroNote: '无需账号 · 无需密钥 · 数据永不离开浏览器',
       cardTitle: '清洗工作台', cardModel: 'LOCAL FILTER', cardFoot: '本地清洗完成 · 零上传',
       noiseTag: '检测到 6 处隐形字符', filtering: '本地过滤',
+      typing: '正在输入', cleaned: '已清洗',
       rawText: '原始输入', cleanText: '纯净输出',
       rawDemo: '&lt;div&gt;你好&#8203;，&nbsp;这是隐形垃圾&lt;/div&gt;\n&nbsp;\n&nbsp;\n请帮我总结一下。',
       cleanDemo: '你好，这是隐形垃圾\n请帮我总结一下。',
@@ -55,6 +56,7 @@
       heroNote: 'No account · no API key · your data never leaves the browser',
       cardTitle: 'Cleaning workbench', cardModel: 'LOCAL FILTER', cardFoot: 'Cleaned locally · zero uploads',
       noiseTag: '6 invisible characters found', filtering: 'Filtering locally',
+      typing: 'typing…', cleaned: 'cleaned',
       rawText: 'Raw input', cleanText: 'Clean output',
       rawDemo: '&lt;div&gt;Hi&#8203;,&nbsp;this is invisible junk&lt;/div&gt;\n&nbsp;\n&nbsp;\nPlease summarize it for me.',
       cleanDemo: 'Hi, this is invisible junk\nPlease summarize it for me.',
@@ -119,18 +121,21 @@
   function startHeroTyping() {
     var rawEl = document.getElementById('heroRaw');
     var cleanEl = document.getElementById('heroClean');
+    var rawBubble = document.getElementById('rawBubble');
+    var cleanBubble = document.getElementById('cleanBubble');
     var band = document.querySelector('.filter-band');
     var noise = document.querySelector('.noise-tag');
-    if (!rawEl || !cleanEl || !band) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!rawEl || !cleanEl || !band || !rawBubble || !cleanBubble) return;
 
     var rawText = rawEl.textContent;
     var cleanText = cleanEl.textContent;
     var caret = document.createElement('span');
     caret.className = 'caret';
+    caret.setAttribute('aria-hidden', 'true');
 
-    function type(el, text, done) {
+    function type(el, text, bubble, done) {
       var i = 0;
+      bubble.classList.add('typing');
       el.textContent = '';
       el.appendChild(caret);
       var timer = setInterval(function () {
@@ -139,27 +144,30 @@
         el.appendChild(caret);
         if (i >= text.length) {
           clearInterval(timer);
-          setTimeout(done, 700);
+          bubble.classList.remove('typing');
+          setTimeout(done, 620);
         }
-      }, 34);
+      }, 32);
     }
 
     function cycle() {
       band.classList.remove('active');
+      rawBubble.classList.remove('typing');
+      cleanBubble.classList.remove('typing');
       if (noise) noise.classList.remove('hidden');
       cleanEl.textContent = '';
-      type(rawEl, rawText, function () {
+      type(rawEl, rawText, rawBubble, function () {
         band.classList.add('active');
         if (noise) noise.classList.add('hidden');
         setTimeout(function () {
           band.classList.remove('active');
-          type(cleanEl, cleanText, function () {
-            setTimeout(cycle, 2200);
+          type(cleanEl, cleanText, cleanBubble, function () {
+            setTimeout(cycle, 1800);
           });
-        }, 900);
+        }, 1100);
       });
     }
-    setTimeout(cycle, 600);
+    setTimeout(cycle, 500);
   }
 
   function animate(el, target, suffix) {

@@ -77,8 +77,14 @@ test('extracts plain text and strips html', function () {
   assert.equal(parser.extractText(enc.encode('<p>hello</p>')).trim(), 'hello');
 });
 
+test('keeps source code angle brackets intact', function () {
+  var enc = new TextEncoder();
+  var code = '#include <iostream>\nint main() { return 0; }\n';
+  assert.equal(parser.extractText(enc.encode(code)), code);
+});
+
 test('any text file is supported', function () {
-  ['.txt', '.md', '.json', '.csv', '.log', '.yaml', '.py', '.tsx', '.html', '.pdf', '.docx', '.xlsx', '.pptx'].forEach(function (e) {
+  ['.txt', '.md', '.json', '.csv', '.log', '.yaml', '.py', '.cpp', '.go', '.tsx', '.html', '.pdf', '.docx', '.xlsx', '.pptx'].forEach(function (e) {
     assert.equal(parser.isSupported('file' + e), true);
   });
 });

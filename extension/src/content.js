@@ -107,6 +107,8 @@
   }
 
   function onPaste(event) {
+    if (event.__aitidySeen) return;
+    event.__aitidySeen = true;
     if (!storage.isSiteEnabled(settings, site.id)) return;
     if (!isEditable(event.target)) return;
 
@@ -138,7 +140,13 @@
     showToast(tokenStats.savedTokens);
   }
 
-  document.addEventListener('paste', onPaste, true);
+  // Register on window capture as well as document capture. Some sites attach
+  // their own capture listener on document and stop propagation before ours.
+  function addCapture(type, handler) {
+    window.addEventListener(type, handler, true);
+    document.addEventListener(type, handler, true);
+  }
+  addCapture('paste', onPaste);
 
   /* ---------- File upload cleaning ---------- */
 
@@ -181,7 +189,10 @@
     var chain = Promise.resolve();
     supported.forEach(function (file, index) {
       chain = chain.then(function () {
-        return fileParser.parseFile(file, { workerSrc: fileWorkerSrc() }).then(function (parsed) {
+        return fileParser.parseFile(file, {
+          workerSrc: fileWorkerSrc(),
+          pdfjsLib: window.pdfjsLib
+        }).then(function (parsed) {
           var raw = parsed.text || '';
           if (!raw.trim()) return;
           var cleaned = cleaner.cleanText(raw);
@@ -209,6 +220,8 @@
   }
 
   function onFileChange(event) {
+    if (event.__aitidySeen) return;
+    event.__aitidySeen = true;
     if (event.__aitidyHandled || !canCleanFiles()) return;
     var input = event.target;
     if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
@@ -227,11 +240,14 @@
       try { input.files = dt.files; } catch (e) { /* keep original if assignment is blocked */ }
       var next = new Event('change', { bubbles: true, cancelable: true });
       next.__aitidyHandled = true;
+      next.__aitidySeen = true;
       input.dispatchEvent(next);
     });
   }
 
   function onFileDrop(event) {
+    if (event.__aitidySeen) return;
+    event.__aitidySeen = true;
     if (event.__aitidyHandled || !canCleanFiles()) return;
     var dt = event.dataTransfer;
     if (!dt || !dt.files || !dt.files.length) return;
@@ -248,10 +264,11 @@
       var target = event.target && event.target.nodeType === 1 ? event.target : document.body;
       var next = new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: nextDt });
       next.__aitidyHandled = true;
+      next.__aitidySeen = true;
       target.dispatchEvent(next);
     });
   }
 
-  document.addEventListener('change', onFileChange, true);
-  document.addEventListener('drop', onFileDrop, true);
+  addCapture('change', onFileChange);
+  addCapture('drop', onFileDrop);
 })();
