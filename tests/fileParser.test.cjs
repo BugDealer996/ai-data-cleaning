@@ -77,9 +77,14 @@ test('extracts plain text and strips html', function () {
   assert.equal(parser.extractText(enc.encode('<p>hello</p>')).trim(), 'hello');
 });
 
-test('supported extension list', function () {
-  ['.pdf', '.docx', '.xlsx', '.pptx', '.txt', '.md'].forEach(function (e) {
+test('any text file is supported', function () {
+  ['.txt', '.md', '.json', '.csv', '.log', '.yaml', '.py', '.tsx', '.html', '.pdf', '.docx', '.xlsx', '.pptx'].forEach(function (e) {
     assert.equal(parser.isSupported('file' + e), true);
   });
-  assert.equal(parser.isSupported('file.doc'), false);
+});
+
+test('binary-only formats are excluded', function () {
+  ['.png', '.jpg', '.mp3', '.mp4', '.zip', '.doc', '.xls', '.ppt'].forEach(function (e) {
+    assert.equal(parser.isSupported('file' + e), false);
+  });
 });

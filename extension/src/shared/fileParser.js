@@ -257,7 +257,17 @@
     });
   }
 
-  var SUPPORTED = ['.txt', '.md', '.markdown', '.csv', '.html', '.htm', '.docx', '.xlsx', '.pptx', '.pdf'];
+  // Structured formats with a dedicated parser.
+  var STRUCTURED = ['.docx', '.xlsx', '.pptx', '.pdf'];
+  // Only formats that cannot yield meaningful text are excluded.
+  // Everything else is treated as text (log, json, xml, yaml, csv, code, etc.).
+  var BINARY_ONLY = [
+    '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp', '.ico', '.heic',
+    '.mp3', '.wav', '.ogg', '.flac', '.m4a', '.aac',
+    '.mp4', '.mov', '.avi', '.mkv', '.webm', '.wmv',
+    '.zip', '.rar', '.7z', '.gz', '.tar', '.bz2', '.xz',
+    '.doc', '.xls', '.ppt', '.exe', '.dll', '.so', '.dylib', '.bin', '.iso', '.ttf', '.woff', '.woff2'
+  ];
 
   return {
     parseFile: parseFile,
@@ -268,7 +278,11 @@
     extractPptx: extractPptx,
     extractPdf: extractPdf,
     extractText: extractText,
-    supported: SUPPORTED,
-    isSupported: function (name) { return SUPPORTED.indexOf(ext(name)) >= 0; }
+    structured: STRUCTURED,
+    binaryOnly: BINARY_ONLY,
+    isSupported: function (name) {
+      var e = ext(name);
+      return BINARY_ONLY.indexOf(e) < 0;
+    }
   };
 });
