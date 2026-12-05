@@ -10,10 +10,10 @@
 
 ```
 .
-├── site/                   # 介绍网页（中英双语，跟随系统深浅色）
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
+├── index.html              # 介绍网页入口（GitHub Pages 根路径）
+├── styles.css              # 网页样式
+├── app.js                  # 网页交互与系统语言自动切换
+├── favicon.svg             # 蓝色星星标签页图标
 ├── extension/              # Chrome MV3 插件
 │   ├── manifest.json
 │   ├── background.js
@@ -40,7 +40,9 @@
 
 ### 查看介绍页 / 在线演示
 
-直接用浏览器打开 `site/index.html`。页面会按系统语言默认显示中文或英文，也可手动切换；主题跟随系统深浅色。演示区的清洗、token 估算和历史记录同样只存在本机浏览器里。
+线上地址：https://bugdealer996.github.io/DeepSeek-data-cleaning/
+
+页面按系统语言自动显示中文或英文，没有手动切换按钮。演示区的清洗、token 估算和历史记录同样只存在本机浏览器里。
 
 ---
 
