@@ -269,6 +269,108 @@
     });
   }
 
+  /* ---------- Clean whatever is in the input box before sending ---------- */
+
+  var EDITABLE_SELECTOR = 'textarea,input:not([type=file]):not([type=hidden]),[contenteditable="true"],[contenteditable="plaintext-only"]';
+
+  function editableText(el) {
+    if (!el || el.nodeType !== 1) return '';
+    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return el.value || '';
+    if (el.isContentEditable) return el.innerText || el.textContent || '';
+    return '';
+  }
+
+  function replaceEditableText(el, text) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+      if (el.value === text) return false;
+      el.value = text;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      return true;
+    }
+    if (!el.isContentEditable) return false;
+    el.focus();
+    var range = document.createRange();
+    range.selectNodeContents(el);
+    var selection = window.getSelection();
+    if (selection) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    var inserted = false;
+    try {
+      inserted = typeof document.execCommand === 'function' && document.execCommand('insertText', false, text);
+    } catch (e) { inserted = false; }
+    if (!inserted) {
+      range.deleteContents();
+      range.insertNode(document.createTextNode(text));
+    }
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  }
+
+  function cleanEditables(scope) {
+    if (!storage.isSiteEnabled(settings, site.id)) return 0;
+    var root = scope && scope.querySelectorAll ? scope : document;
+    var nodes = Array.prototype.slice.call(root.querySelectorAll(EDITABLE_SELECTOR));
+    var saved = 0;
+    nodes.forEach(function (el) {
+      var raw = editableText(el);
+      if (!raw || !raw.trim()) return;
+      var cleaned = cleaner.cleanText(raw);
+      if (!cleaned || cleaned === raw) return;
+      var stats = tokenizer.estimateSaving(raw, cleaned);
+      if (!replaceEditableText(el, cleaned)) return;
+      saved += stats.savedTokens;
+      storage.addRecord({
+        source: 'input',
+        siteId: site.id,
+        siteName: site.name,
+        conversationId: sites.conversationId(window.location.href),
+        beforeTokens: stats.beforeTokens,
+        afterTokens: stats.afterTokens,
+        savedTokens: stats.savedTokens,
+        savedPercent: stats.savedPercent
+      });
+    });
+    return saved;
+  }
+
+  function isSendControl(node) {
+    if (!node || node.nodeType !== 1) return false;
+    var el = node.closest ? node.closest('button,[role="button"],input[type="submit"]') : null;
+    if (!el) return false;
+    if (el.tagName === 'INPUT' && el.type === 'submit') return true;
+    var label = [
+      el.getAttribute('aria-label'), el.getAttribute('title'), el.getAttribute('data-testid'),
+      el.getAttribute('id'), typeof el.className === 'string' ? el.className : '', el.textContent || ''
+    ].join(' ').toLowerCase();
+    return /send|submit|发送|提交/.test(label);
+  }
+
+  function onBeforeSend(event) {
+    if (event.__aitidySeen) return;
+    event.__aitidySeen = true;
+    if (event.isComposing) return;
+
+    var saved = 0;
+    if (event.type === 'submit') {
+      saved = cleanEditables(event.target);
+    } else if (event.type === 'keydown') {
+      if (event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+      var active = document.activeElement;
+      if (!isEditable(event.target) && !isEditable(active)) return;
+      saved = cleanEditables(isEditable(active) ? active.parentNode : null);
+    } else if (event.type === 'click') {
+      if (!isSendControl(event.target)) return;
+      saved = cleanEditables(null);
+    }
+    if (saved > 0) showToast(saved);
+  }
+
   addCapture('change', onFileChange);
   addCapture('drop', onFileDrop);
+  addCapture('keydown', onBeforeSend);
+  addCapture('click', onBeforeSend);
+  addCapture('submit', onBeforeSend);
 })();
