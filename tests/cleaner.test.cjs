@@ -1,0 +1,61 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const cleaner = require('../extension/src/shared/cleaner.js');
+
+test('cleanText removes zero-width characters and BOM', () => {
+  const raw = '\uFEFF你好\u200b世界\u200c！\u00ad';
+  assert.equal(cleaner.cleanText(raw), '你好世界！');
+});
+
+test('cleanText normalizes exotic spaces and line separators', () => {
+  const raw = 'a\u00a0b\u2028c\u3000d';
+  assert.equal(cleaner.cleanText(raw), 'a b\nc d');
+});
+
+test('cleanText merges repeated blank lines and trims trailing spaces', () => {
+  const raw = '第一行   \n\n\n\n第二行\t\n\n\n';
+  assert.equal(cleaner.cleanText(raw), '第一行\n\n第二行');
+});
+
+test('cleanText strips HTML when it is obvious HTML', () => {
+  const raw = '<div class="x"><p>你好</p><p>世界</p></div>';
+  assert.equal(cleaner.cleanText(raw), '你好\n世界');
+});
+
+test('cleanText keeps angle brackets in ordinary code', () => {
+  const raw = 'if (a < b) { return a; }';
+  assert.equal(cleaner.cleanText(raw), raw);
+});
+
+test('htmlToText fallback removes tags, scripts and entities', () => {
+  const html = '<style>.x{}</style><div>A&nbsp;B<br>C</div><script>alert(1)</script>';
+  const out = cleaner.htmlToText(html);
+  assert.ok(out.includes('A B'));
+  assert.ok(out.includes('C'));
+  assert.ok(!out.includes('alert'));
+  assert.ok(!out.includes('<'));
+});
+
+test('fromClipboard prefers plain text and falls back to HTML', () => {
+  const plain = { getData: (type) => (type === 'text/plain' ? '  干净文字  ' : '<p>网页文字</p>') };
+  assert.deepEqual(cleaner.fromClipboard(plain), { text: '  干净文字  ', source: 'plain' });
+
+  const htmlOnly = { getData: (type) => (type === 'text/html' ? '<p>网页文字</p>' : '') };
+  const result = cleaner.fromClipboard(htmlOnly);
+  assert.equal(result.source, 'html');
+  assert.ok(result.text.includes('网页文字'));
+  assert.ok(!result.text.includes('<p>'));
+});
+
+test('fromClipboard returns null when nothing usable exists', () => {
+  assert.equal(cleaner.fromClipboard({ getData: () => '' }), null);
+  assert.equal(cleaner.fromClipboard(null), null);
+});
+
+test('diffStats reports removed characters and percentage', () => {
+  const stats = cleaner.diffStats('abcde', 'abc');
+  assert.equal(stats.beforeChars, 5);
+  assert.equal(stats.afterChars, 3);
+  assert.equal(stats.removedChars, 2);
+  assert.equal(stats.removedPercent, 40);
+});

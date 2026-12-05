@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Tidy</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="head">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">✦</span>
+      <div>
+        <strong data-i18n="title">AI Tidy</strong>
+        <small data-i18n="subtitle">本地粘贴清洗 · 零上传</small>
+      </div>
+    </div>
+    <label class="switch" title="Toggle">
+      <input id="masterToggle" type="checkbox" checked />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <section class="summary">
+    <div class="metric">
+      <span data-i18n="savedTokens">节省 token</span>
+      <strong id="savedTokens">0</strong>
+    </div>
+    <div class="metric">
+      <span data-i18n="avgSaved">平均节省</span>
+      <strong id="avgSaved">0%</strong>
+    </div>
+    <div class="metric">
+      <span data-i18n="records">清洗次数</span>
+      <strong id="records">0</strong>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="block-title">
+      <span data-i18n="sites">生效网站</span>
+      <button id="clearBtn" class="link" type="button" data-i18n="clear">清空记录</button>
+    </div>
+    <div id="siteList" class="site-list"></div>
+  </section>
+
+  <section class="block">
+    <div class="block-title"><span data-i18n="history">历史记录</span></div>
+    <div id="siteFilters" class="filters"></div>
+    <div id="historyList" class="history"></div>
+  </section>
+
+  <footer data-i18n="footer">仅在当前 AI 页面生效 · 数据只保存在本机</footer>
+
+  <script src="../shared/cleaner.js"></script>
+  <script src="../shared/tokenizer.js"></script>
+  <script src="../shared/sites.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

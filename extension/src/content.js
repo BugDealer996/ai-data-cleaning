@@ -1,0 +1,141 @@
+/*
+ * Content script: intercept paste on supported AI pages, clean locally, insert text.
+ * Runs in the capture phase so it sees the event before the page's own handlers.
+ */
+(function () {
+  'use strict';
+
+  var cleaner = window.AITidyCleaner;
+  var tokenizer = window.AITidyTokenizer;
+  var storage = window.AITidyStorage;
+  var sites = window.AITidySites;
+
+  var site = sites && sites.match(window.location.href);
+  if (!site || !cleaner || !tokenizer || !storage) return;
+
+  var settings = storage.DEFAULT_SETTINGS;
+
+  storage.getSettings().then(function (value) { settings = value; });
+  if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener(function (changes, area) {
+      if (area !== 'local' || !changes['aitidy.settings.v1']) return;
+      storage.getSettings().then(function (value) { settings = value; });
+    });
+  }
+
+  function isEditable(node) {
+    if (!node || node.nodeType !== 1) return false;
+    var tag = node.tagName;
+    return tag === 'TEXTAREA' || tag === 'INPUT' || node.isContentEditable === true;
+  }
+
+  function insertText(element, text) {
+    element.focus();
+
+    // Preferred: keeps caret position and undo stack on contenteditable.
+    try {
+      if (typeof document.execCommand === 'function' && document.execCommand('insertText', false, text)) {
+        return;
+      }
+    } catch (e) { /* fall through */ }
+
+    if (element.tagName === 'TEXTAREA' || element.tagName === 'INPUT') {
+      var start = element.selectionStart == null ? element.value.length : element.selectionStart;
+      var end = element.selectionEnd == null ? start : element.selectionEnd;
+      if (typeof element.setRangeText === 'function') {
+        element.setRangeText(text, start, end, 'end');
+      } else {
+        element.value = element.value.slice(0, start) + text + element.value.slice(end);
+      }
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+
+    var selection = window.getSelection();
+    if (!selection || !selection.rangeCount) return;
+    var range = selection.getRangeAt(0);
+    range.deleteContents();
+    var node = document.createTextNode(text);
+    range.insertNode(node);
+    range.setStartAfter(node);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function toastText(saved) {
+    var zh = navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0;
+    return zh
+      ? '已清洗 · 节省约 ' + saved + ' tokens'
+      : 'Cleaned · saved ~' + saved + ' tokens';
+  }
+
+  function showToast(saved) {
+    if (!settings.showToast) return;
+    var old = document.getElementById('aitidy-toast');
+    if (old) old.remove();
+
+    var box = document.createElement('div');
+    box.id = 'aitidy-toast';
+    box.textContent = toastText(saved);
+    box.setAttribute('role', 'status');
+    box.style.cssText = [
+      'position:fixed',
+      'right:18px',
+      'bottom:18px',
+      'z-index:2147483647',
+      'padding:8px 12px',
+      'border-radius:10px',
+      'border:1px solid rgba(120,140,255,.35)',
+      'background:rgba(20,28,48,.92)',
+      'color:#fff',
+      'font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+      'box-shadow:0 8px 24px rgba(0,0,0,.18)',
+      'pointer-events:none',
+      'transition:opacity .25s ease'
+    ].join(';');
+
+    document.body.appendChild(box);
+    requestAnimationFrame(function () {
+      setTimeout(function () {
+        box.style.opacity = '0';
+        setTimeout(function () { if (box.parentNode) box.remove(); }, 300);
+      }, 1600);
+    });
+  }
+
+  function onPaste(event) {
+    if (!storage.isSiteEnabled(settings, site.id)) return;
+    if (!isEditable(event.target)) return;
+
+    var payload = cleaner.fromClipboard(event.clipboardData);
+    if (!payload) return;
+
+    var cleaned = cleaner.cleanText(payload.text, { html: payload.source === 'html' });
+    if (!cleaned || cleaned === payload.text) return;
+
+    // Conservative fallback: let the browser paste normally if we cannot insert.
+    event.preventDefault();
+    insertText(event.target, cleaned);
+
+    // Keep the persisted record intentionally small: IDs, timestamp and numbers only.
+    // No original text, no cleaned text, no HTML is ever written to storage.
+    var tokenStats = tokenizer.estimateSaving(payload.text, cleaned);
+
+    storage.addRecord({
+      source: 'extension',
+      siteId: site.id,
+      siteName: site.name,
+      conversationId: sites.conversationId(window.location.href),
+      beforeTokens: tokenStats.beforeTokens,
+      afterTokens: tokenStats.afterTokens,
+      savedTokens: tokenStats.savedTokens,
+      savedPercent: tokenStats.savedPercent
+    });
+
+    showToast(tokenStats.savedTokens);
+  }
+
+  document.addEventListener('paste', onPaste, true);
+})();

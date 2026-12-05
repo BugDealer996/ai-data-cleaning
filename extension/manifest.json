@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "AI Tidy — 粘贴内容清洗",
+  "version": "0.1.0",
+  "description": "在支持的 AI 网页粘贴时，本地剔除隐藏格式与不可见字符，估算并节省 token。不联网、不上传。",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://chat.deepseek.com/*",
+    "https://deepseek.com/*",
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*",
+    "https://kimi.com/*",
+    "https://kimi.moonshot.cn/*",
+    "https://tongyi.com/*",
+    "https://yiyan.baidu.com/*",
+    "https://doubao.com/*",
+    "https://gemini.google.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "AI Tidy"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.deepseek.com/*",
+        "https://deepseek.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*",
+        "https://claude.ai/*",
+        "https://kimi.com/*",
+        "https://kimi.moonshot.cn/*",
+        "https://tongyi.com/*",
+        "https://yiyan.baidu.com/*",
+        "https://doubao.com/*",
+        "https://gemini.google.com/*"
+      ],
+      "js": [
+        "src/shared/cleaner.js",
+        "src/shared/tokenizer.js",
+        "src/shared/sites.js",
+        "src/shared/storage.js",
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
