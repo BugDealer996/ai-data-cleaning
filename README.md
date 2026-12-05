@@ -40,7 +40,7 @@
 
 ### 查看介绍页 / 在线演示
 
-线上地址：https://bugdealer996.github.io/DeepSeek-data-cleaning/
+线上地址：https://bugdealer996.github.io/ai-data-cleaning/
 
 页面按系统语言自动显示中文或英文，没有手动切换按钮。演示区的清洗、token 估算和历史记录同样只存在本机浏览器里。
 
