@@ -8,18 +8,25 @@
   var I18N = {
     zh: {
       navHow: '原理', navDemo: '在线试一试', navHistory: '节省记录', navInstall: '安装',
+      ticker: '无网络 · 不上传 · 纯本地 · 零宽字符清除 · token 节省 ·',
       eyebrow: '100% 本地运行 · 不联网 · 不上传',
-      heroTitle: '别再为隐形垃圾<br />浪费 token。',
+      heroTitle: '别再为隐形垃圾<br /><em>浪费 token。</em>',
       heroLead: '从网页、PDF、聊天记录复制来的文字，常带着隐藏标签、重复空行和零宽字符。AI Tidy 在你粘贴的一瞬间把它们剥掉，只留下真正要发送给模型的内容。',
       tryNow: '在线试一试', installExt: '安装浏览器插件',
       heroNote: '支持 DeepSeek、ChatGPT、Claude、Kimi、通义等 · 每家 AI 可单独开关',
+      factNetwork: '网络请求', factUpload: '上传内容', factLocal: '本地运行',
+      cardPath: 'clipboard / raw input', localOnly: 'LOCAL', savingLabel: 'tokens',
+      rawDemo: '&lt;div class="post-content"&gt;\n你好&#8203;，这是从网页复制的内容&nbsp;\n&lt;/div&gt;\n&nbsp;\n&nbsp;\n请帮我总结一下。',
+      cleanDemo: '你好，这是从网页复制的内容\n请帮我总结一下。',
       rawText: '原始粘贴', localClean: '本地清洗', cleanText: '干净输入',
       howKicker: 'HOW IT WORKS', howTitle: '三步，悄悄省下额度',
+      howSub: '从你按下粘贴，到文字进入输入框——整个过程都在本机完成，页面和模型都不知道中间发生了什么。',
       step1Title: '拦截粘贴', step1Body: '在支持的 AI 页面，插件在粘贴事件的最早阶段介入，只读取你粘贴进输入框的内容。',
       step2Title: '本地脱水', step2Body: '优先取纯文本；必要时从 HTML 提取文字。移除零宽字符、合并空行、去掉行尾空格。',
       step3Title: '记录节省', step3Body: '每次清洗都按站点和对话归档，告诉你省了多少 token、占原文的百分之多少。',
       demoKicker: 'LIVE DEMO', demoTitle: '把内容丢进来，看看能省多少',
       demoSub: '所有处理都在你的浏览器里完成，文字不会离开这台电脑。',
+      benchTitle: 'LOCAL CLEANING LAB', benchStatus: 'OFFLINE / READY',
       inputLabel: '原始内容', loadSample: '载入示例',
       inputPlaceholder: '粘贴或拖入 txt / md / html 文件…', dropHint: '拖放文件到此处，或点击选择',
       cleanNow: '开始清洗', reset: '清空', outputLabel: '清洗结果', copy: '复制结果',
@@ -40,18 +47,25 @@
     },
     en: {
       navHow: 'How', navDemo: 'Try it', navHistory: 'Savings', navInstall: 'Install',
+      ticker: 'NO NETWORK · NO UPLOAD · LOCAL ONLY · ZERO WIDTH GONE · TOKENS SAVED ·',
       eyebrow: '100% LOCAL · NO NETWORK · NO UPLOADS',
-      heroTitle: 'Stop burning tokens<br />on invisible junk.',
+      heroTitle: 'Stop burning tokens<br /><em>on invisible junk.</em>',
       heroLead: 'Text copied from web pages, PDFs or chats often carries hidden tags, repeated blank lines and zero-width characters. AI Tidy strips them the moment you paste, leaving only what your model actually needs.',
       tryNow: 'Try it online', installExt: 'Install extension',
       heroNote: 'Works with DeepSeek, ChatGPT, Claude, Kimi, Tongyi and more · toggle each AI separately',
+      factNetwork: 'network calls', factUpload: 'uploads', factLocal: 'runs locally',
+      cardPath: 'clipboard / raw input', localOnly: 'LOCAL', savingLabel: 'tokens',
+      rawDemo: '&lt;div class="post-content"&gt;\nHi&#8203;, this text was copied from a web page&nbsp;\n&lt;/div&gt;\n&nbsp;\n&nbsp;\nPlease summarize it for me.',
+      cleanDemo: 'Hi, this text was copied from a web page\nPlease summarize it for me.',
       rawText: 'Raw paste', localClean: 'local cleanup', cleanText: 'Clean input',
       howKicker: 'HOW IT WORKS', howTitle: 'Three quiet steps to save quota',
+      howSub: 'From the moment you paste to the moment text lands in the input — it all happens on this machine.',
       step1Title: 'Intercept paste', step1Body: 'On supported AI pages, the extension steps in at the earliest paste phase and only touches what you paste into the input box.',
       step2Title: 'Dehydrate locally', step2Body: 'Plain text first; HTML only as a fallback, converted to text. Zero-width characters removed, blank lines merged, trailing spaces trimmed.',
       step3Title: 'Track savings', step3Body: 'Every cleanup is grouped by site and conversation, showing how many tokens you saved and what share of the original it was.',
       demoKicker: 'LIVE DEMO', demoTitle: 'Drop your text in and see the savings',
       demoSub: 'Everything happens inside your browser. Your text never leaves this machine.',
+      benchTitle: 'LOCAL CLEANING LAB', benchStatus: 'OFFLINE / READY',
       inputLabel: 'Original text', loadSample: 'Load sample',
       inputPlaceholder: 'Paste text or drop a txt / md / html file here…', dropHint: 'Drop a file here, or click to choose',
       cleanNow: 'Clean it', reset: 'Reset', outputLabel: 'Cleaned result', copy: 'Copy result',
@@ -90,16 +104,21 @@
   var systemLang = navigator.language && navigator.language.toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
   var savedLang = null;
   try { savedLang = localStorage.getItem(langKey); } catch (e) { /* ignore */ }
-  var lang = savedLang === 'zh' || savedLang === 'en' ? savedLang : systemLang;
+  var urlLang = new URLSearchParams(window.location.search).get('lang');
+  var lang = urlLang === 'zh' || urlLang === 'en'
+    ? urlLang
+    : (savedLang === 'zh' || savedLang === 'en' ? savedLang : systemLang);
   var t = I18N[lang];
 
   function applyI18n() {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       var key = el.getAttribute('data-i18n');
-      if (!t[key]) return;
-      if (key === 'heroTitle') el.innerHTML = t[key];
-      else el.textContent = t[key];
+      if (t[key]) el.textContent = t[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-html');
+      if (t[key]) el.innerHTML = t[key];
     });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
       var key = el.getAttribute('data-i18n-placeholder');

@@ -8,12 +8,10 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="glow" aria-hidden="true"></div>
-
   <header class="nav">
     <a class="logo" href="#top" aria-label="AI Tidy home">
       <span class="logo-mark">✦</span>
-      <span>AI Tidy</span>
+      <span>AI TIDY</span>
     </a>
     <nav class="nav-links">
       <a href="#how" data-i18n="navHow">原理</a>
@@ -23,66 +21,80 @@
     </nav>
     <div class="nav-actions">
       <button id="langBtn" class="ghost" type="button" aria-label="Switch language">EN</button>
-      <a class="ghost" href="https://github.com/BugDealer996/DeepSeek-data-cleaning" target="_blank" rel="noopener">GitHub</a>
+      <a class="ghost solid" href="https://github.com/BugDealer996/DeepSeek-data-cleaning" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </header>
 
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="dot"></span><span data-i18n="eyebrow">100% 本地运行 · 不联网 · 不上传</span></div>
-        <h1 data-i18n="heroTitle">别再为隐形垃圾<br />浪费 token。</h1>
+        <div class="eyebrow"><span class="pulse"></span><span data-i18n="eyebrow">100% 本地运行 · 不联网 · 不上传</span></div>
+        <h1 data-i18n-html="heroTitle">别再为隐形垃圾<br /><em>浪费 token。</em></h1>
         <p class="lead" data-i18n="heroLead">从网页、PDF、聊天记录复制来的文字，常带着隐藏标签、重复空行和零宽字符。AI Tidy 在你粘贴的一瞬间把它们剥掉，只留下真正要发送给模型的内容。</p>
         <div class="hero-cta">
-          <a class="primary" href="#demo" data-i18n="tryNow">在线试一试</a>
-          <a class="secondary" href="#install" data-i18n="installExt">安装浏览器插件</a>
+          <a class="btn primary" href="#demo"><span data-i18n="tryNow">在线试一试</span> <span>→</span></a>
+          <a class="btn ghost-btn" href="#install" data-i18n="installExt">安装浏览器插件</a>
         </div>
         <div class="hero-note" data-i18n="heroNote">支持 DeepSeek、ChatGPT、Claude、Kimi、通义等 · 每家 AI 可单独开关</div>
+        <div class="hero-facts">
+          <div><strong>0</strong><span data-i18n="factNetwork">网络请求</span></div>
+          <div><strong>0</strong><span data-i18n="factUpload">上传内容</span></div>
+          <div><strong>∞</strong><span data-i18n="factLocal">本地运行</span></div>
+        </div>
       </div>
 
-      <div class="hero-card" aria-hidden="true">
-        <div class="card-top">
-          <span class="chip">BEFORE</span>
-          <span class="chip muted" data-i18n="rawText">原始粘贴</span>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="ghost-word">TIDY</div>
+        <div class="transform-card">
+          <div class="card-bar">
+            <span class="window-dots"><i></i><i></i><i></i></span>
+            <span class="card-path" data-i18n="cardPath">clipboard / raw input</span>
+            <span class="card-status" data-i18n="localOnly">LOCAL</span>
+          </div>
+          <div class="code-block dirty">
+            <div class="code-label" data-i18n="rawText">原始粘贴</div>
+            <pre data-i18n-html="rawDemo">&lt;div class="post-content"&gt;
+你好&#8203;，这是从网页复制的内容&nbsp;
+&lt;/div&gt;
+&nbsp;
+&nbsp;
+请帮我总结一下。</pre>
+          </div>
+          <div class="transform-rail">
+            <span class="rail-label" data-i18n="localClean">本地清洗</span>
+            <span class="rail-line"></span>
+            <span class="rail-arrow">↓</span>
+          </div>
+          <div class="code-block clean">
+            <div class="code-label" data-i18n="cleanText">干净输入</div>
+            <pre data-i18n-html="cleanDemo">你好，这是从网页复制的内容
+请帮我总结一下。</pre>
+          </div>
+          <div class="saving-badge"><strong>−38%</strong><small data-i18n="savingLabel">tokens</small></div>
         </div>
-        <div class="fake-text">
-          <span>&lt;div class="post-content"&gt;</span>
-          <span>你好\u200b，这是从网页复制的内容\u00a0</span>
-          <span>&lt;/div&gt;</span>
-          <span>&nbsp;</span>
-          <span>&nbsp;</span>
-          <span>请帮我总结一下。</span>
-        </div>
-        <div class="flow-line"><span>↓</span><small data-i18n="localClean">本地清洗</small></div>
-        <div class="card-top">
-          <span class="chip good">AFTER</span>
-          <span class="chip muted" data-i18n="cleanText">干净输入</span>
-        </div>
-        <div class="fake-text clean">
-          <span>你好，这是从网页复制的内容</span>
-          <span>请帮我总结一下。</span>
-        </div>
-        <div class="saved-pill">− 38% tokens</div>
       </div>
     </section>
 
     <section id="how" class="section">
-      <div class="section-head">
-        <span class="kicker" data-i18n="howKicker">HOW IT WORKS</span>
-        <h2 data-i18n="howTitle">三步，悄悄省下额度</h2>
+      <div class="section-head split">
+        <div>
+          <span class="kicker">01 / <span data-i18n="howKicker">HOW IT WORKS</span></span>
+          <h2 data-i18n="howTitle">三步，悄悄省下额度</h2>
+        </div>
+        <p class="section-sub" data-i18n="howSub">从你按下粘贴，到文字进入输入框——整个过程都在本机完成，页面和模型都不知道中间发生了什么。</p>
       </div>
       <div class="steps">
-        <article class="step">
+        <article class="step" data-num="01">
           <span class="step-num">01</span>
           <h3 data-i18n="step1Title">拦截粘贴</h3>
           <p data-i18n="step1Body">在支持的 AI 页面，插件在粘贴事件的最早阶段介入，只读取你粘贴进输入框的内容。</p>
         </article>
-        <article class="step">
+        <article class="step" data-num="02">
           <span class="step-num">02</span>
           <h3 data-i18n="step2Title">本地脱水</h3>
           <p data-i18n="step2Body">优先取纯文本；必要时从 HTML 提取文字。移除零宽字符、合并空行、去掉行尾空格。</p>
         </article>
-        <article class="step">
+        <article class="step" data-num="03">
           <span class="step-num">03</span>
           <h3 data-i18n="step3Title">记录节省</h3>
           <p data-i18n="step3Body">每次清洗都按站点和对话归档，告诉你省了多少 token、占原文的百分之多少。</p>
@@ -91,42 +103,53 @@
     </section>
 
     <section id="demo" class="section demo-section">
-      <div class="section-head">
-        <span class="kicker" data-i18n="demoKicker">LIVE DEMO</span>
-        <h2 data-i18n="demoTitle">把内容丢进来，看看能省多少</h2>
+      <div class="section-head split">
+        <div>
+          <span class="kicker">02 / <span data-i18n="demoKicker">LIVE DEMO</span></span>
+          <h2 data-i18n="demoTitle">把内容丢进来，看看能省多少</h2>
+        </div>
         <p class="section-sub" data-i18n="demoSub">所有处理都在你的浏览器里完成，文字不会离开这台电脑。</p>
       </div>
 
-      <div class="demo-grid">
-        <div class="panel input-panel">
-          <div class="panel-head">
-            <strong data-i18n="inputLabel">原始内容</strong>
-            <button id="sampleBtn" class="text-btn" type="button" data-i18n="loadSample">载入示例</button>
-          </div>
-          <div id="dropZone" class="drop-zone">
-            <textarea id="rawInput" spellcheck="false" data-i18n-placeholder="inputPlaceholder" placeholder="粘贴或拖入 txt / md / html 文件…"></textarea>
-            <div class="drop-hint"><span data-i18n="dropHint">拖放文件到此处，或点击选择</span><input id="fileInput" type="file" accept=".txt,.md,.markdown,.html,.htm" /></div>
-          </div>
-          <div class="panel-actions">
-            <button id="cleanBtn" class="primary" type="button" data-i18n="cleanNow">开始清洗</button>
-            <button id="resetBtn" class="text-btn" type="button" data-i18n="reset">清空</button>
-          </div>
+      <div class="workbench">
+        <div class="bench-head">
+          <span class="bench-dots"><i></i><i></i><i></i></span>
+          <strong data-i18n="benchTitle">LOCAL CLEANING LAB</strong>
+          <span class="bench-status" data-i18n="benchStatus">OFFLINE / READY</span>
         </div>
+        <div class="bench-body">
+          <div class="panel input-panel">
+            <div class="panel-head">
+              <strong data-i18n="inputLabel">原始内容</strong>
+              <button id="sampleBtn" class="text-btn" type="button" data-i18n="loadSample">载入示例</button>
+            </div>
+            <div id="dropZone" class="drop-zone">
+              <textarea id="rawInput" spellcheck="false" data-i18n-placeholder="inputPlaceholder" placeholder="粘贴或拖入 txt / md / html 文件…"></textarea>
+              <div class="drop-hint"><span data-i18n="dropHint">拖放文件到此处，或点击选择</span><input id="fileInput" type="file" accept=".txt,.md,.markdown,.html,.htm" /></div>
+            </div>
+            <div class="panel-actions">
+              <button id="cleanBtn" class="btn primary" type="button"><span data-i18n="cleanNow">开始清洗</span> <span>→</span></button>
+              <button id="resetBtn" class="text-btn" type="button" data-i18n="reset">清空</button>
+            </div>
+          </div>
 
-        <div class="panel output-panel">
-          <div class="panel-head">
-            <strong data-i18n="outputLabel">清洗结果</strong>
-            <button id="copyBtn" class="text-btn" type="button" data-i18n="copy">复制结果</button>
-          </div>
-          <div class="scan-wrap">
-            <pre id="cleanOutput" class="clean-output" data-i18n="outputPlaceholder">等待输入…</pre>
-            <div id="scanLine" class="scan-line" aria-hidden="true"></div>
-          </div>
-          <div class="stats">
-            <div class="stat"><span data-i18n="beforeTokens">原文 token</span><strong id="beforeTokens">0</strong></div>
-            <div class="stat"><span data-i18n="afterTokens">清洗后</span><strong id="afterTokens">0</strong></div>
-            <div class="stat accent"><span data-i18n="savedTokens">节省</span><strong id="savedTokens">0</strong></div>
-            <div class="stat accent"><span data-i18n="savedPercent">节省比例</span><strong id="savedPercent">0%</strong></div>
+          <div class="bench-arrow" aria-hidden="true"><span>→</span></div>
+
+          <div class="panel output-panel">
+            <div class="panel-head">
+              <strong data-i18n="outputLabel">清洗结果</strong>
+              <button id="copyBtn" class="text-btn" type="button" data-i18n="copy">复制结果</button>
+            </div>
+            <div class="scan-wrap">
+              <pre id="cleanOutput" class="clean-output" data-i18n="outputPlaceholder">等待输入…</pre>
+              <div id="scanLine" class="scan-line" aria-hidden="true"></div>
+            </div>
+            <div class="stats">
+              <div class="stat"><span data-i18n="beforeTokens">原文 token</span><strong id="beforeTokens">0</strong></div>
+              <div class="stat"><span data-i18n="afterTokens">清洗后</span><strong id="afterTokens">0</strong></div>
+              <div class="stat accent"><span data-i18n="savedTokens">节省</span><strong id="savedTokens">0</strong></div>
+              <div class="stat accent"><span data-i18n="savedPercent">节省比例</span><strong id="savedPercent">0%</strong></div>
+            </div>
           </div>
         </div>
       </div>
@@ -134,34 +157,44 @@
     </section>
 
     <section id="history" class="section history-section">
-      <div class="section-head">
-        <span class="kicker" data-i18n="historyKicker">LOCAL HISTORY</span>
-        <h2 data-i18n="historyTitle">每一次节省，都留得下来</h2>
+      <div class="section-head split">
+        <div>
+          <span class="kicker">03 / <span data-i18n="historyKicker">LOCAL HISTORY</span></span>
+          <h2 data-i18n="historyTitle">每一次节省，都留得下来</h2>
+        </div>
         <p class="section-sub" data-i18n="historySub">下方是这台浏览器里的演示记录；插件内的历史会按「网站 + 对话」单独归档。</p>
       </div>
       <div id="demoHistory" class="history-grid"></div>
     </section>
 
     <section id="install" class="section install-section">
-      <div class="section-head">
-        <span class="kicker" data-i18n="installKicker">INSTALL</span>
-        <h2 data-i18n="installTitle">三步装好，之后自动工作</h2>
+      <div class="section-head split">
+        <div>
+          <span class="kicker">04 / <span data-i18n="installKicker">INSTALL</span></span>
+          <h2 data-i18n="installTitle">三步装好，之后自动工作</h2>
+        </div>
       </div>
-      <ol class="install-steps">
-        <li><span data-i18n="install1">下载本仓库的 extension 文件夹</span></li>
-        <li><span data-i18n="install2">打开 Chrome → 扩展程序 → 开启「开发者模式」→「加载已解压的扩展程序」</span></li>
-        <li><span data-i18n="install3">在支持的 AI 页面粘贴文字，插件会自动清洗并记录节省</span></li>
-      </ol>
-      <div class="privacy">
-        <span class="privacy-icon">✓</span>
-        <span data-i18n="privacy">无网络请求 · 无 API 调用 · 不申请剪贴板读取权限 · 数据只存在本机</span>
+      <div class="install-layout">
+        <ol class="install-steps">
+          <li data-i18n="install1">下载本仓库的 extension 文件夹</li>
+          <li data-i18n="install2">打开 Chrome → 扩展程序 → 开启「开发者模式」→「加载已解压的扩展程序」</li>
+          <li data-i18n="install3">在支持的 AI 页面粘贴文字，插件会自动清洗并记录节省</li>
+        </ol>
+        <div class="terminal">
+          <div class="terminal-bar"><span>$</span> chrome://extensions <i></i></div>
+          <pre>&gt; developer_mode     <b>ON</b>
+&gt; load_unpacked      <b>./extension</b>
+&gt; paste_cleanup      <b>ACTIVE</b>
+&gt; network_requests   <b>0</b></pre>
+        </div>
       </div>
+      <div class="privacy"><span class="privacy-icon">✓</span><span data-i18n="privacy">无网络请求 · 无 API 调用 · 不申请剪贴板读取权限 · 数据只存在本机</span></div>
     </section>
   </main>
 
   <footer class="footer">
-    <span>AI Tidy · <span data-i18n="footerMade">为节省每一次额度而做</span></span>
-    <a href="https://github.com/BugDealer996/DeepSeek-data-cleaning" target="_blank" rel="noopener">GitHub</a>
+    <span>AI TIDY · <span data-i18n="footerMade">为节省每一次额度而做</span></span>
+    <a href="https://github.com/BugDealer996/DeepSeek-data-cleaning" target="_blank" rel="noopener">GitHub ↗</a>
   </footer>
 
   <script src="../extension/src/shared/cleaner.js"></script>
