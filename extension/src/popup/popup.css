@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #ffffff;
   --surface: #f7f8fa;
   --surface-2: #eef0f4;
@@ -7,18 +7,6 @@
   --muted: #6b7280;
   --brand: #4d6bfe;
   --brand-soft: rgba(77, 107, 254, .09);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface-2: #1c2230;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --brand: #6c86ff;
-    --brand-soft: rgba(108, 134, 255, .13);
-  }
 }
 
 * { box-sizing: border-box; }
@@ -67,6 +55,11 @@ body {
 .site-row input { accent-color: var(--brand); }
 .extra-toggle { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; padding: 8px 9px; border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 11px; cursor: pointer; }
 .extra-toggle input { accent-color: var(--brand); }
+.file-pick { display:flex; align-items:center; justify-content:center; gap:8px; padding:14px; border-radius:10px; background:var(--brand-soft); color:var(--brand); font-size:12px; font-weight:700; cursor:pointer; text-align:center; }
+.file-pick input { position:absolute; width:1px; height:1px; opacity:0; }
+.popup-result { margin-top:8px; padding:10px; border-radius:9px; background:var(--surface); color:var(--muted); font-size:11px; max-height:70px; overflow:auto; white-space:pre-wrap; }
+.copy-file { width:100%; margin-top:8px; padding:9px; border:0; border-radius:9px; background:var(--brand); color:#fff; font-size:11px; font-weight:700; cursor:pointer; }
+.copy-file:disabled { opacity:.45; cursor:default; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
 .filter {

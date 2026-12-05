@@ -31,6 +31,16 @@
   </section>
 
   <section class="block">
+    <div class="block-title"><span data-i18n="quickClean">直接清洗文件</span></div>
+    <label class="file-pick">
+      <span data-i18n="chooseFile">选择文件，自动清洗</span>
+      <input id="popupFile" type="file" />
+    </label>
+    <div id="popupResult" class="popup-result" data-i18n="fileHint">在 AI 网站上传文件也会自动清洗</div>
+    <button id="copyFileBtn" class="copy-file" type="button" data-i18n="copyResult">复制清洗结果</button>
+  </section>
+
+  <section class="block">
     <div class="block-title">
       <span data-i18n="sites">生效网站</span>
       <button id="clearBtn" class="link" type="button" data-i18n="clear">清空记录</button>
@@ -54,6 +64,9 @@
   <script src="../shared/tokenizer.js"></script>
   <script src="../shared/sites.js"></script>
   <script src="../shared/storage.js"></script>
+  <script src="../../vendor/pako.min.js"></script>
+  <script src="../../vendor/pdf.min.js"></script>
+  <script src="../shared/fileParser.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

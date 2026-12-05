@@ -206,6 +206,8 @@
       fileBusy = false;
       if (!rawInput.value.trim()) {
         cleanOutput.textContent = lang === 'zh' ? '没有从文件中提取到文字（扫描版 PDF 需先 OCR）' : 'No text extracted (scanned PDFs need OCR)';
+      } else {
+        runClean(); // Upload triggers cleaning immediately — no extra click needed.
       }
     }).catch(function () {
       fileBusy = false;

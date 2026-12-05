@@ -11,11 +11,24 @@
   if (isNode) {
     try { zlib = require('pako'); } catch (e) { zlib = root.pako || null; }
   }
-  var api = factory(zlib, isNode ? null : root.pdfjsLib);
+  var api = factory(zlib, null);
   if (isNode) module.exports = api;
   root.AITidyFileParser = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (pako, pdfjsLib) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (pakoRef, pdfjsRef) {
   'use strict';
+
+  // Dependencies are resolved lazily so the content script can load them on demand.
+  function getPako() {
+    if (pakoRef) return pakoRef;
+    if (typeof globalThis !== 'undefined' && globalThis.pako) return globalThis.pako;
+    return null;
+  }
+  function getPdfjsLib(options) {
+    if (options && options.pdfjsLib) return options.pdfjsLib;
+    if (pdfjsRef) return pdfjsRef;
+    if (typeof globalThis !== 'undefined' && globalThis.pdfjsLib) return globalThis.pdfjsLib;
+    return null;
+  }
 
   var decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8') : null;
 
@@ -70,8 +83,8 @@
         var raw = bytes.subarray(start, start + compSize);
         if (method === 0) {
           entries[entryName] = raw;
-        } else if (method === 8 && pako) {
-          entries[entryName] = pako.inflateRaw(raw);
+        } else if (method === 8 && getPako()) {
+          entries[entryName] = getPako().inflateRaw(raw);
         }
       }
       offset += 46 + nameLen + extraLen + commentLen;
@@ -186,7 +199,7 @@
 
   /** PDF: pdf.js text layer, grouped by line position. */
   function extractPdf(bytes, options) {
-    var lib = (options && options.pdfjsLib) || pdfjsLib;
+    var lib = getPdfjsLib(options);
     if (!lib || !lib.getDocument) return Promise.reject(new Error('PDF parser unavailable'));
     if (options && options.workerSrc && lib.GlobalWorkerOptions) {
       lib.GlobalWorkerOptions.workerSrc = options.workerSrc;

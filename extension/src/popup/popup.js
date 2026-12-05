@@ -3,12 +3,19 @@
 
   var storage = window.AITidyStorage;
   var sites = window.AITidySites;
+  var cleaner = window.AITidyCleaner;
+  var tokenizer = window.AITidyTokenizer;
+  var fileParser = window.AITidyFileParser;
+  var lastCleaned = '';
 
   var I18N = {
     zh: {
       title: 'AI Tidy', subtitle: '本地粘贴清洗 · 零上传',
       savedTokens: '节省 token', avgSaved: '平均节省', records: '清洗次数',
       sites: '生效网站', clear: '清空记录', history: '历史记录', fileClean: '清洗上传文件（任意文本 / PDF / Office）',
+      quickClean: '直接清洗文件', chooseFile: '选择文件，自动清洗',
+      fileHint: '在 AI 网站上传文件也会自动清洗', copyResult: '复制清洗结果',
+      parsing: '正在本地解析…', fileDone: '已清洗 · 节省约', fileFail: '解析失败，请换一个文件',
       footer: '仅在当前 AI 页面生效 · 数据只保存在本机',
       empty: '还没有清洗记录，去 AI 页面粘贴一段带格式的文字试试。',
       all: '全部', times: '次清洗', tokens: 'tokens'
@@ -17,6 +24,10 @@
       title: 'AI Tidy', subtitle: 'Local paste cleanup · zero uploads',
       savedTokens: 'Tokens saved', avgSaved: 'Avg. saved', records: 'Cleanups',
       sites: 'Active sites', clear: 'Clear history', history: 'History', fileClean: 'Clean uploaded files (any text / PDF / Office)',
+      quickClean: 'Clean a file directly', chooseFile: 'Choose a file to clean',
+      fileHint: 'Uploads on AI sites are cleaned automatically too',
+      copyResult: 'Copy cleaned result', parsing: 'Parsing locally…',
+      fileDone: 'Cleaned · saved ~', fileFail: 'Could not parse this file',
       footer: 'Active on the current AI page only · stored locally',
       empty: 'No records yet. Paste formatted text into an AI chat to begin.',
       all: 'All', times: 'cleanups', tokens: 'tokens'
@@ -146,6 +157,40 @@
 
   document.getElementById('masterToggle').addEventListener('change', function (e) {
     storage.setSettings({ enabled: e.target.checked }).then(load);
+  });
+
+  var popupFile = document.getElementById('popupFile');
+  var popupResult = document.getElementById('popupResult');
+  var copyFileBtn = document.getElementById('copyFileBtn');
+  copyFileBtn.disabled = true;
+
+  popupFile.addEventListener('change', function () {
+    var file = popupFile.files && popupFile.files[0];
+    if (!file || !fileParser) return;
+    popupResult.textContent = t.parsing;
+    fileParser.parseFile(file, {
+      workerSrc: chrome.runtime.getURL('vendor/pdf.worker.min.js')
+    }).then(function (parsed) {
+      var cleaned = cleaner.cleanText(parsed.text || '');
+      if (!cleaned.trim()) {
+        popupResult.textContent = t.fileFail;
+        return;
+      }
+      lastCleaned = cleaned;
+      var stats = tokenizer.estimateSaving(parsed.text || '', cleaned);
+      popupResult.textContent = t.fileDone + ' ' + stats.savedTokens + ' tokens\n' + cleaned.slice(0, 120);
+      copyFileBtn.disabled = false;
+      storage.addRecord({
+        source: 'extension', siteId: 'popup', siteName: lang === 'zh' ? '弹窗上传' : 'Popup upload',
+        conversationId: 'popup', beforeTokens: stats.beforeTokens, afterTokens: stats.afterTokens,
+        savedTokens: stats.savedTokens, savedPercent: stats.savedPercent, fileName: file.name
+      }).then(load);
+    }).catch(function () { popupResult.textContent = t.fileFail; });
+  });
+
+  copyFileBtn.addEventListener('click', function () {
+    if (!lastCleaned) return;
+    navigator.clipboard.writeText(lastCleaned);
   });
 
   document.getElementById('fileToggle').addEventListener('change', function (e) {
