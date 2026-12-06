@@ -160,8 +160,16 @@
   }
 
   function fileWorkerSrc() {
-    if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.getURL) return '';
-    return chrome.runtime.getURL('vendor/pdf.worker.min.js');
+    // After the extension is reloaded, an old content script on an unrefreshed
+    // tab keeps running but chrome.runtime is dead. getURL then throws
+    // "Extension context invalidated." Return empty so parsing degrades
+    // gracefully instead of surfacing an uncaught promise error.
+    try {
+      if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.getURL) return '';
+      return chrome.runtime.getURL('vendor/pdf.worker.min.js');
+    } catch (e) {
+      return '';
+    }
   }
 
   function baseName(name) {
