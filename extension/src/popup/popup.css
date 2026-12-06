@@ -1,8 +1,8 @@
-/* Clean frosted-glass popup.
-   A Chrome popup has only Chrome's own flat background behind it -- there is no
-   real page content to show through. So the glass effect comes from a soft,
-   smooth light wash underneath + translucency + highlight edge, never fake text.
-   Colors follow the system natively via light-dark(); DeepSeek-toned palette. */
+/* Glass popup that reads as glass even though Chrome gives it a flat white
+   background: the sheet sits on a visible soft colour wash, is translucent
+   enough to let that wash through, and carries a real light sheen + edge.
+   No fake text underneath -- that was the source of the "weird lines".
+   Palette sampled from DeepSeek; follows the system via light-dark(). */
 :root {
   color-scheme: light dark;
 
@@ -11,20 +11,23 @@
   --ink: #0f1115;     --ink: light-dark(#0f1115, #f3f5fb);
   --ink-2: #2f3135;   --ink-2: light-dark(#2f3135, #cfd5e4);
   --muted: #82858b;   --muted: light-dark(#82858b, #9aa4ba);
-  --hair: rgba(15, 17, 21, .07); --hair: light-dark(rgba(15, 17, 21, .07), rgba(255, 255, 255, .10));
-  --scroll: rgba(15, 17, 21, .2); --scroll: light-dark(rgba(15, 17, 21, .2), rgba(255, 255, 255, .22));
+  --hair: rgba(15, 17, 21, .08); --hair: light-dark(rgba(15, 17, 21, .08), rgba(255, 255, 255, .12));
+  --scroll: rgba(15, 17, 21, .22); --scroll: light-dark(rgba(15, 17, 21, .22), rgba(255, 255, 255, .24));
 
-  /* Smooth light wash behind the glass (no text, no pattern). */
-  --page: #f4f6fb; --page: light-dark(#f4f6fb, #12151f);
-  --wash-1: rgba(67, 99, 245, .13); --wash-1: light-dark(rgba(67, 99, 245, .13), rgba(67, 99, 245, .22));
-  --wash-2: rgba(120, 150, 250, .10); --wash-2: light-dark(rgba(120, 150, 250, .10), rgba(120, 150, 250, .16));
+  /* The visible wash the glass sits on. Smooth gradients only, no text. */
+  --page: #eaf0ff; --page: light-dark(#eaf0ff, #151a2c);
+  --wash-1: rgba(67, 99, 245, .40); --wash-1: light-dark(rgba(67, 99, 245, .40), rgba(67, 99, 245, .34));
+  --wash-2: rgba(150, 120, 245, .26); --wash-2: light-dark(rgba(150, 120, 245, .26), rgba(120, 110, 230, .22));
+  --wash-3: rgba(120, 200, 240, .24); --wash-3: light-dark(rgba(120, 200, 240, .24), rgba(90, 160, 220, .18));
 
-  /* Glass surfaces: near-white, thin edge, top highlight, soft shadow. */
-  --glass-fill: rgba(255, 255, 255, .58); --glass-fill: light-dark(rgba(255, 255, 255, .58), rgba(28, 33, 48, .52));
-  --glass-edge: rgba(255, 255, 255, .82); --glass-edge: light-dark(rgba(255, 255, 255, .82), rgba(255, 255, 255, .15));
-  --glass-top: rgba(255, 255, 255, .92);   --glass-top: light-dark(rgba(255, 255, 255, .92), rgba(255, 255, 255, .14));
-  --glass-shadow: 0 14px 40px rgba(20, 30, 70, .12); --glass-shadow: light-dark(0 14px 40px rgba(20, 30, 70, .12), 0 16px 44px rgba(0, 0, 0, .42));
-  --inner-fill: rgba(255, 255, 255, .46); --inner-fill: light-dark(rgba(255, 255, 255, .46), rgba(255, 255, 255, .05));
+  /* Translucent sheet + its own sheen so glass is obvious on any background. */
+  --glass-fill: rgba(255, 255, 255, .52); --glass-fill: light-dark(rgba(255, 255, 255, .52), rgba(26, 31, 48, .50));
+  --glass-sheen: linear-gradient(150deg, rgba(255,255,255,.62), rgba(255,255,255,.12) 42%, rgba(255,255,255,.28));
+  --glass-sheen: light-dark(linear-gradient(150deg, rgba(255,255,255,.62), rgba(255,255,255,.12) 42%, rgba(255,255,255,.28)), linear-gradient(150deg, rgba(255,255,255,.16), rgba(255,255,255,.02) 45%, rgba(255,255,255,.07)));
+  --glass-edge: rgba(255, 255, 255, .88); --glass-edge: light-dark(rgba(255, 255, 255, .88), rgba(255, 255, 255, .18));
+  --glass-top: rgba(255, 255, 255, .95);   --glass-top: light-dark(rgba(255, 255, 255, .95), rgba(255, 255, 255, .16));
+  --glass-shadow: 0 18px 48px rgba(30, 45, 110, .20); --glass-shadow: light-dark(0 18px 48px rgba(30, 45, 110, .20), 0 20px 56px rgba(0, 0, 0, .50));
+  --inner-fill: rgba(255, 255, 255, .42); --inner-fill: light-dark(rgba(255, 255, 255, .42), rgba(255, 255, 255, .06));
   --inner-edge: rgba(255, 255, 255, .55); --inner-edge: light-dark(rgba(255, 255, 255, .55), rgba(255, 255, 255, .09));
 
   --radius: 24px;
@@ -40,23 +43,32 @@ body {
   font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   max-height: 640px; overflow-y: auto;
   background:
-    radial-gradient(120% 70% at 6% -8%, var(--wash-1), transparent 58%),
-    radial-gradient(100% 70% at 100% 106%, var(--wash-2), transparent 55%),
+    radial-gradient(130% 80% at 0% 0%, var(--wash-1), transparent 62%),
+    radial-gradient(110% 80% at 100% 8%, var(--wash-2), transparent 58%),
+    radial-gradient(120% 90% at 90% 110%, var(--wash-3), transparent 60%),
     var(--page);
 }
 body::-webkit-scrollbar, .history-list::-webkit-scrollbar { width: 4px; }
 body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 4px; }
 
-/* One clean glass sheet */
+/* One glass sheet */
 .panel {
+  position: relative;
   padding: 20px;
   border-radius: var(--radius);
   background: var(--glass-fill);
   border: 1px solid var(--glass-edge);
   box-shadow: inset 0 1px 0 var(--glass-top), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
 }
+/* Light sheen across the glass -- this is what makes it read as glass on a
+   flat Chrome background, without any fake content behind it. */
+.panel::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--glass-sheen); pointer-events: none;
+}
+.panel > * { position: relative; }
 
 .head { display: flex; align-items: center; gap: 12px; }
 .mark {
@@ -74,7 +86,7 @@ body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { backgrou
   background: var(--inner-fill);
   border: 1px solid var(--inner-edge);
   border-radius: var(--radius-sm);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32);
 }
 
 .metric-card {
