@@ -6,28 +6,30 @@
 :root {
   color-scheme: light dark;
 
-  /* DeepSeek-like palette (with a plain-color fallback for old browsers) */
-  --brand: #4d6bfe;   --brand: light-dark(#4d6bfe, #7f9bff);
-  --brand-2: #8a6bff; --brand-2: light-dark(#8a6bff, #a98bff);
+  /* Colors sampled from DeepSeek's own UI: neutral near-black text,
+     neutral gray secondary, and its pure blue accent (no purple). */
+  --brand: #4363f5;   --brand: light-dark(#4363f5, #6f8aff);
+  --brand-2: #5b76f7; --brand-2: light-dark(#5b76f7, #8aa2ff);
   --green: #16a265;   --green: light-dark(#16a265, #3ddb91);
-  --ink: #1d2130;     --ink: light-dark(#1d2130, #f3f5fb);
-  --ink-2: #454c60;   --ink-2: light-dark(#454c60, #cfd5e4);
-  --muted: #7b8396;   --muted: light-dark(#7b8396, #9aa4ba);
-  --hair: rgba(24, 34, 72, .08); --hair: light-dark(rgba(24, 34, 72, .08), rgba(255, 255, 255, .10));
+  --ink: #0f1115;     --ink: light-dark(#0f1115, #f3f5fb);
+  --ink-2: #2f3135;   --ink-2: light-dark(#2f3135, #cfd5e4);
+  --muted: #82858b;   --muted: light-dark(#82858b, #9aa4ba);
+  --hair: rgba(15, 17, 21, .08); --hair: light-dark(rgba(15, 17, 21, .08), rgba(255, 255, 255, .10));
 
-  /* Glass surfaces */
-  --glass-fill: rgba(255, 255, 255, .56); --glass-fill: light-dark(rgba(255, 255, 255, .56), rgba(40, 46, 66, .40));
-  --glass-fill-strong: rgba(255, 255, 255, .64); --glass-fill-strong: light-dark(rgba(255, 255, 255, .64), rgba(44, 50, 74, .48));
-  --glass-edge: rgba(255, 255, 255, .92); --glass-edge: light-dark(rgba(255, 255, 255, .92), rgba(255, 255, 255, .16));
-  --glass-top: rgba(255, 255, 255, .95);  --glass-top: light-dark(rgba(255, 255, 255, .95), rgba(255, 255, 255, .14));
-  --glass-shadow: 0 12px 32px rgba(45, 65, 130, .14); --glass-shadow: light-dark(0 12px 32px rgba(45, 65, 130, .14), 0 14px 38px rgba(0, 0, 0, .40));
-  --scroll: rgba(24, 34, 72, .22); --scroll: light-dark(rgba(24, 34, 72, .22), rgba(255, 255, 255, .22));
+  /* Glass surfaces: clean, near-white frosted like the mobile input bar --
+     subtle edge and soft shadow, never heavy. */
+  --glass-fill: rgba(255, 255, 255, .58); --glass-fill: light-dark(rgba(255, 255, 255, .58), rgba(38, 42, 52, .42));
+  --glass-fill-strong: rgba(255, 255, 255, .66); --glass-fill-strong: light-dark(rgba(255, 255, 255, .66), rgba(44, 48, 58, .50));
+  --glass-edge: rgba(255, 255, 255, .7); --glass-edge: light-dark(rgba(255, 255, 255, .7), rgba(255, 255, 255, .12));
+  --glass-top: rgba(255, 255, 255, .8);  --glass-top: light-dark(rgba(255, 255, 255, .8), rgba(255, 255, 255, .10));
+  --glass-shadow: 0 8px 24px rgba(15, 17, 21, .08); --glass-shadow: light-dark(0 8px 24px rgba(15, 17, 21, .08), 0 10px 30px rgba(0, 0, 0, .32));
+  --scroll: rgba(15, 17, 21, .2); --scroll: light-dark(rgba(15, 17, 21, .2), rgba(255, 255, 255, .2));
 
-  /* Soft background glow that the glass blurs */
-  --page: #f5f7fd; --page: light-dark(#f5f7fd, #171b29);
-  --glow-1: rgba(77, 107, 254, .18); --glow-1: light-dark(rgba(77, 107, 254, .18), rgba(77, 107, 254, .26));
-  --glow-2: rgba(138, 107, 255, .15); --glow-2: light-dark(rgba(138, 107, 255, .15), rgba(138, 107, 255, .20));
-  --glow-3: rgba(60, 191, 168, .13); --glow-3: light-dark(rgba(60, 191, 168, .13), rgba(60, 191, 168, .16));
+  /* Faint background wash so the blur has something soft to catch */
+  --page: #f7f8fa; --page: light-dark(#f7f8fa, #14161c);
+  --glow-1: rgba(67, 99, 245, .07); --glow-1: light-dark(rgba(67, 99, 245, .07), rgba(67, 99, 245, .14));
+  --glow-2: rgba(91, 118, 247, .05); --glow-2: light-dark(rgba(91, 118, 247, .05), rgba(91, 118, 247, .10));
+  --glow-3: rgba(67, 99, 245, .04); --glow-3: light-dark(rgba(67, 99, 245, .04), rgba(67, 99, 245, .08));
 
   --radius: 22px;
   --radius-sm: 17px;
@@ -80,9 +82,7 @@ body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { backgrou
 }
 .metric-card strong {
   display: block; font-size: 58px; line-height: 1; font-weight: 800; letter-spacing: -.04em;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  -webkit-text-fill-color: transparent;
+  color: var(--brand);
 }
 .metric-card span { display: block; margin-top: 12px; color: var(--muted); font-size: 12.5px; }
 

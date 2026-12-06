@@ -89,7 +89,7 @@
       'font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
       'background:light-dark(rgba(255,255,255,.62), rgba(40,46,66,.48))',
       'border:1px solid light-dark(rgba(255,255,255,.92), rgba(255,255,255,.16))',
-      'color:light-dark(#1d2130, #f3f5fb)',
+      'color:light-dark(#0f1115, #f3f5fb)',
       'box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.95), rgba(255,255,255,.14)), 0 12px 32px light-dark(rgba(45,65,130,.18), rgba(0,0,0,.4))',
       '-webkit-backdrop-filter:blur(22px) saturate(180%)', 'backdrop-filter:blur(22px) saturate(180%)',
       'pointer-events:none', 'opacity:0', 'transition:opacity .25s ease'
