@@ -72,31 +72,25 @@
       : 'Cleaned · saved ~' + saved + ' tokens';
   }
 
-  // Follow the system theme via CSSOM. Writing inline styles is allowed even
-  // on sites with a strict Content-Security-Policy.
-  function toastColors() {
-    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return dark
-      ? { bg: 'rgba(28,34,54,.72)', border: 'rgba(255,255,255,.16)', color: '#f2f4fb', shadow: '0 10px 30px rgba(0,0,0,.36)' }
-      : { bg: 'rgba(255,255,255,.72)', border: 'rgba(255,255,255,.9)', color: '#1c2230', shadow: '0 10px 30px rgba(40,60,120,.18)' };
-  }
-
+  // Neutral glass: derived from the system text color so it picks up whatever
+  // background the site/system uses. Inline styles survive strict site CSP.
   function showToast(saved) {
     if (!settings.showToast) return;
     var old = document.getElementById('aitidy-toast');
     if (old) old.remove();
 
     var box = document.createElement('div');
-    var c = toastColors();
     box.id = 'aitidy-toast';
     box.textContent = toastText(saved);
     box.setAttribute('role', 'status');
     box.style.cssText = [
       'position:fixed', 'right:18px', 'bottom:18px', 'z-index:2147483647',
-      'padding:10px 14px', 'border-radius:12px',
+      'padding:10px 14px', 'border-radius:12px', 'color-scheme:light dark',
       'font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
-      'background:' + c.bg, 'border:1px solid ' + c.border, 'color:' + c.color,
-      'box-shadow:' + c.shadow,
+      'background:color-mix(in srgb, CanvasText 8%, transparent)',
+      'border:1px solid color-mix(in srgb, CanvasText 16%, transparent)',
+      'color:CanvasText',
+      'box-shadow:0 10px 30px color-mix(in srgb, CanvasText 14%, transparent)',
       '-webkit-backdrop-filter:blur(18px) saturate(160%)', 'backdrop-filter:blur(18px) saturate(160%)',
       'pointer-events:none', 'opacity:0', 'transition:opacity .25s ease'
     ].join(';');

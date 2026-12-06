@@ -1,71 +1,45 @@
-/* Light is the default; dark overrides via the system preference. */
+/* True frosted glass: the card is translucent + blurred, so whatever the
+   system background is shows through. No light/dark palette switching. */
 :root {
   color-scheme: light dark;
-  --brand: #4d6bfe;
-  --brand-2: #8a6bff;
-  --green: #21a970;
-  --text: #1c2230;
-  --muted: #6b7488;
-  --page-a: #eef2ff;
-  --page-b: #f8faff;
-  --blob-a: rgba(77, 107, 254, .22);
-  --blob-b: rgba(72, 201, 176, .18);
-  --glass: rgba(255, 255, 255, .58);
-  --glass-border: rgba(255, 255, 255, .88);
-  --glass-shadow: 0 10px 30px rgba(77, 107, 254, .10), 0 2px 8px rgba(20, 30, 60, .05);
-  --divider: rgba(80, 100, 150, .16);
-  --scroll: rgba(80, 100, 150, .28);
-  --radius: 16px;
-}
+  --brand: #6a83f5;
+  --brand-2: #9a7cf5;
+  --green: #24a86f;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand: #7f9bff;
-    --brand-2: #a98bff;
-    --green: #3ddb91;
-    --text: #f2f4fb;
-    --muted: #a2abc2;
-    --page-a: #141827;
-    --page-b: #1b2138;
-    --blob-a: rgba(77, 107, 254, .30);
-    --blob-b: rgba(40, 180, 160, .18);
-    --glass: rgba(255, 255, 255, .07);
-    --glass-border: rgba(255, 255, 255, .14);
-    --glass-shadow: 0 12px 32px rgba(0, 0, 0, .28);
-    --divider: rgba(255, 255, 255, .12);
-    --scroll: rgba(255, 255, 255, .20);
-  }
+  /* All surfaces derive from the system text color, so they adapt to the
+     system background automatically instead of using hard-coded themes. */
+  --glass: color-mix(in srgb, CanvasText 6%, transparent);
+  --glass-strong: color-mix(in srgb, CanvasText 9%, transparent);
+  --glass-border: color-mix(in srgb, CanvasText 14%, transparent);
+  --glass-shadow: 0 10px 30px color-mix(in srgb, CanvasText 10%, transparent);
+  --divider: color-mix(in srgb, CanvasText 12%, transparent);
+  --scroll: color-mix(in srgb, CanvasText 28%, transparent);
+  --text: CanvasText;
+  --muted: color-mix(in srgb, CanvasText 60%, transparent);
+  --radius: 16px;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
+html, body { background: transparent; }
 body {
   position: relative;
   width: 360px; margin: 0; padding: 22px;
   color: var(--text);
   font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
-  background: linear-gradient(140deg, var(--page-a) 0%, var(--page-b) 55%, var(--page-a) 100%);
   max-height: 600px; overflow-y: auto;
 }
-body::before {
-  content: ''; position: fixed; inset: -90px; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(190px 190px at 10% 6%, var(--blob-a), transparent 70%),
-    radial-gradient(170px 170px at 92% 28%, var(--blob-b), transparent 72%);
-  filter: blur(26px);
-}
-body > * { position: relative; z-index: 1; }
 body::-webkit-scrollbar, .history-list::-webkit-scrollbar { width: 4px; }
 body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 4px; }
 
-/* Shared frosted-glass surface used by every card-like element. */
+/* The whole card is the glass: translucent fill, soft blur, hairline border. */
 .metric-card, .status-row, .popup-result, .group, .history-item {
   background: var(--glass);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
 }
 
 .head { display: flex; align-items: center; gap: 12px; }
@@ -74,13 +48,14 @@ body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { backgrou
   border-radius: 14px;
   background: linear-gradient(145deg, var(--brand), var(--brand-2));
   color: #fff; font-size: 22px;
-  box-shadow: 0 8px 22px rgba(77, 107, 254, .38), inset 0 1px 0 rgba(255, 255, 255, .45);
+  box-shadow: 0 8px 22px rgba(106, 131, 245, .38), inset 0 1px 0 rgba(255, 255, 255, .45);
 }
 .head-text strong { display: block; font-size: 16px; font-weight: 750; }
 .head-text small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 
 .metric-card {
   margin: 22px 0 16px; padding: 28px 20px; border-radius: var(--radius); text-align: center;
+  background: var(--glass-strong);
 }
 .metric-card strong {
   display: block; font-size: 56px; line-height: 1; font-weight: 800; letter-spacing: -.04em;
@@ -99,7 +74,7 @@ body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { backgrou
 .status-row:hover { transform: translateY(-1px); }
 .status-row .dot {
   width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; flex: none;
-  background: var(--green); box-shadow: 0 0 9px currentColor; color: var(--green);
+  background: var(--green); box-shadow: 0 0 9px var(--green);
 }
 
 .popup-result {
@@ -110,7 +85,7 @@ body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { backgrou
   width: 100%; margin-top: 8px; padding: 9px; border: 1px solid var(--glass-border); border-radius: 11px;
   background: linear-gradient(135deg, var(--brand), var(--brand-2));
   color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
-  box-shadow: 0 6px 16px rgba(77, 107, 254, .28);
+  box-shadow: 0 6px 16px rgba(106, 131, 245, .28);
 }
 
 .site-section { margin-top: 16px; }
