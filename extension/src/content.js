@@ -72,8 +72,8 @@
       : 'Cleaned · saved ~' + saved + ' tokens';
   }
 
-  // Neutral glass: derived from the system text color so it picks up whatever
-  // background the site/system uses. Inline styles survive strict site CSP.
+  // Refined glass toast, following the system natively via light-dark().
+  // Inline styles survive strict site CSP.
   function showToast(saved) {
     if (!settings.showToast) return;
     var old = document.getElementById('aitidy-toast');
@@ -85,13 +85,13 @@
     box.setAttribute('role', 'status');
     box.style.cssText = [
       'position:fixed', 'right:18px', 'bottom:18px', 'z-index:2147483647',
-      'padding:10px 14px', 'border-radius:12px', 'color-scheme:light dark',
+      'padding:11px 15px', 'border-radius:14px', 'color-scheme:light dark',
       'font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
-      'background:color-mix(in srgb, CanvasText 8%, transparent)',
-      'border:1px solid color-mix(in srgb, CanvasText 16%, transparent)',
-      'color:CanvasText',
-      'box-shadow:0 10px 30px color-mix(in srgb, CanvasText 14%, transparent)',
-      '-webkit-backdrop-filter:blur(18px) saturate(160%)', 'backdrop-filter:blur(18px) saturate(160%)',
+      'background:light-dark(rgba(255,255,255,.62), rgba(40,46,66,.48))',
+      'border:1px solid light-dark(rgba(255,255,255,.92), rgba(255,255,255,.16))',
+      'color:light-dark(#1d2130, #f3f5fb)',
+      'box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.95), rgba(255,255,255,.14)), 0 12px 32px light-dark(rgba(45,65,130,.18), rgba(0,0,0,.4))',
+      '-webkit-backdrop-filter:blur(22px) saturate(180%)', 'backdrop-filter:blur(22px) saturate(180%)',
       'pointer-events:none', 'opacity:0', 'transition:opacity .25s ease'
     ].join(';');
 
