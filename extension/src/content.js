@@ -27,7 +27,40 @@
   function isEditable(node) {
     if (!node || node.nodeType !== 1) return false;
     var tag = node.tagName;
-    return tag === 'TEXTAREA' || tag === 'INPUT' || node.isContentEditable === true;
+    if (tag === 'INPUT') return node.type !== 'file' && node.type !== 'hidden';
+    return tag === 'TEXTAREA' || node.isContentEditable === true;
+  }
+
+  /** Shadow DOM retargets event.target to the host; the real node is in composedPath. */
+  function eventPath(event) {
+    return event && typeof event.composedPath === 'function' ? event.composedPath() : [];
+  }
+
+  function editableFromEvent(event) {
+    var path = eventPath(event);
+    for (var i = 0; i < path.length; i += 1) {
+      if (isEditable(path[i])) return path[i];
+    }
+    return isEditable(event && event.target) ? event.target : null;
+  }
+
+  function fileInputFromEvent(event) {
+    var path = eventPath(event);
+    for (var i = 0; i < path.length; i += 1) {
+      var node = path[i];
+      if (node && node.nodeType === 1 && node.tagName === 'INPUT' && node.type === 'file') return node;
+    }
+    var t = event && event.target;
+    return t && t.nodeType === 1 && t.tagName === 'INPUT' && t.type === 'file' ? t : null;
+  }
+
+  function deepActiveElement(root) {
+    var el = root && (root.activeElement || (root === document && document.activeElement));
+    var guard = 0;
+    while (el && el.shadowRoot && el.shadowRoot.activeElement && guard++ < 10) {
+      el = el.shadowRoot.activeElement;
+    }
+    return el;
   }
 
   function insertText(element, text) {
@@ -109,7 +142,8 @@
     if (event.__aitidySeen) return;
     event.__aitidySeen = true;
     if (!storage.isSiteEnabled(settings, site.id)) return;
-    if (!isEditable(event.target)) return;
+    var target = editableFromEvent(event);
+    if (!target) return;
 
     var payload = cleaner.fromClipboard(event.clipboardData);
     if (!payload) return;
@@ -119,7 +153,7 @@
 
     // Conservative fallback: let the browser paste normally if we cannot insert.
     event.preventDefault();
-    insertText(event.target, cleaned);
+    insertText(target, cleaned);
 
     // Keep the persisted record intentionally small: IDs, timestamp and numbers only.
     // No original text, no cleaned text, no HTML is ever written to storage.
@@ -253,9 +287,8 @@
     if (event.__aitidySeen) return;
     event.__aitidySeen = true;
     if (event.__aitidyHandled || !canCleanFiles()) return;
-    var input = event.target;
-    if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return;
-    if (!input.files || !input.files.length) return;
+    var input = fileInputFromEvent(event);
+    if (!input || !input.files || !input.files.length) return;
 
     var original = Array.prototype.slice.call(input.files);
     if (!original.some(function (f) { return fileParser.isSupported(f.name); })) return;
@@ -269,7 +302,7 @@
       var dt = new DataTransfer();
       use.forEach(function (f) { dt.items.add(f); });
       try { input.files = dt.files; } catch (e) { /* keep original if assignment is blocked */ }
-      var next = new Event('change', { bubbles: true, cancelable: true });
+      var next = new Event('change', { bubbles: true, cancelable: true, composed: true });
       next.__aitidyHandled = true;
       next.__aitidySeen = true;
       input.dispatchEvent(next);
@@ -294,7 +327,7 @@
       var nextDt = new DataTransfer();
       use.forEach(function (f) { nextDt.items.add(f); });
       var target = event.target && event.target.nodeType === 1 ? event.target : document.body;
-      var next = new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: nextDt });
+      var next = new DragEvent('drop', { bubbles: true, cancelable: true, composed: true, dataTransfer: nextDt });
       next.__aitidyHandled = true;
       next.__aitidySeen = true;
       target.dispatchEvent(next);
@@ -341,10 +374,26 @@
     return true;
   }
 
+  function collectEditables(root, out, seen) {
+    if (!root || !root.querySelectorAll || seen.indexOf(root) >= 0) return;
+    seen.push(root);
+    var found = root.querySelectorAll(EDITABLE_SELECTOR);
+    for (var i = 0; i < found.length; i += 1) {
+      if (out.indexOf(found[i]) < 0) out.push(found[i]);
+    }
+    for (var j = 0; j < found.length; j += 1) {
+      if (found[j].shadowRoot) collectEditables(found[j].shadowRoot, out, seen);
+    }
+    var all = root.querySelectorAll('*');
+    for (var k = 0; k < all.length; k += 1) {
+      if (all[k].shadowRoot) collectEditables(all[k].shadowRoot, out, seen);
+    }
+  }
+
   function cleanEditables(scope) {
     if (!storage.isSiteEnabled(settings, site.id)) return 0;
-    var root = scope && scope.querySelectorAll ? scope : document;
-    var nodes = Array.prototype.slice.call(root.querySelectorAll(EDITABLE_SELECTOR));
+    var nodes = [];
+    collectEditables(scope && scope.querySelectorAll ? scope : document, nodes, []);
     var saved = 0;
     nodes.forEach(function (el) {
       var raw = editableText(el);
@@ -371,6 +420,14 @@
     return /send|submit|发送|提交/.test(label);
   }
 
+  function sendControlFromEvent(event) {
+    var path = eventPath(event);
+    for (var i = 0; i < path.length; i += 1) {
+      if (isSendControl(path[i])) return path[i];
+    }
+    return isSendControl(event && event.target) ? event.target : null;
+  }
+
   function onBeforeSend(event) {
     if (event.__aitidySeen) return;
     event.__aitidySeen = true;
@@ -381,11 +438,12 @@
       saved = cleanEditables(event.target);
     } else if (event.type === 'keydown') {
       if (event.key !== 'Enter' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
-      var active = document.activeElement;
-      if (!isEditable(event.target) && !isEditable(active)) return;
-      saved = cleanEditables(isEditable(active) ? active.parentNode : null);
+      var active = deepActiveElement(document);
+      var typed = editableFromEvent(event) || (isEditable(active) ? active : null);
+      if (!typed) return;
+      saved = cleanEditables(typed.parentNode || typed);
     } else if (event.type === 'click') {
-      if (!isSendControl(event.target)) return;
+      if (!sendControlFromEvent(event)) return;
       saved = cleanEditables(null);
     }
     if (saved > 0) showToast(saved);

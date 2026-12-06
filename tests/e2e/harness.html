@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>AI Tidy upload harness</title></head>
+<body>
+<input type="file" id="file">
+<pre id="result">RUNNING</pre>
+<script src="/extension/src/shared/cleaner.js"></script>
+<script src="/extension/src/shared/tokenizer.js"></script>
+<script src="/extension/src/shared/sites.js"></script>
+<script>
+// The harness is served from localhost, but the real content script must think
+// it is on a supported AI chat page.
+window.AITidySites.match = function () { return { id: 'deepseek', name: 'DeepSeek' }; };
+window.AITidySites.conversationId = function () { return 'harness'; };
+</script>
+<script src="/extension/src/shared/storage.js"></script>
+<script src="/extension/src/shared/fileParser.js"></script>
+<script src="/extension/src/content.js"></script>
+<script>
+(function () {
+  var raw = '你好，谢谢。\u200b这是  一段需要清洗的\u00a0测试文本。\n\n\n\n第二行  内容。';
+  var file = new File([raw], 'noise.txt', { type: 'text/plain', lastModified: 1 });
+  var dt = new DataTransfer();
+  dt.items.add(file);
+  var input = document.getElementById('file');
+  input.files = dt.files;
+  input.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+  setTimeout(async function () {
+    var history = [];
+    try { history = JSON.parse(localStorage.getItem('aitidy.history.v1') || '[]'); } catch (e) {}
+    var firstText = input.files && input.files[0] ? await input.files[0].text() : '';
+    document.getElementById('result').textContent = JSON.stringify({
+      names: Array.prototype.map.call(input.files || [], function (f) { return f.name; }),
+      firstText: firstText.slice(0, 120),
+      hasZWSP: firstText.indexOf('\u200b') >= 0,
+      hasNBSP: firstText.indexOf('\u00a0') >= 0,
+      records: history.length,
+      saved: history.reduce(function (n, r) { return n + (r.savedTokens || 0); }, 0)
+    });
+  }, 1500);
+})();
+</script>
+</body></html>
