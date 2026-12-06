@@ -42,12 +42,15 @@ test('identical cleanup fired twice in one picker burst is recorded once', async
   assert.equal(history.length, 1, 'duplicate burst collapsed');
 });
 
-test('zero-saving cleanups are never written to history', async () => {
+test('zero-saving cleanups are recorded as completed cleanups', async () => {
   await storage.clearHistory();
   const result = await storage.addRecord(rec('nothing.txt', 0));
   const history = await storage.getHistory();
-  assert.equal(result, null);
-  assert.equal(history.length, 0);
+  assert.ok(result, 'zero-saving cleanup still produces a record');
+  assert.equal(history.length, 1);
+  assert.equal(history[0].savedTokens, 0);
+  assert.equal(history[0].raw, undefined, 'no original text is stored');
+  assert.equal(history[0].cleaned, undefined, 'no cleaned text is stored');
 });
 
 test('clearHistory cannot be undone by an already queued add', async () => {

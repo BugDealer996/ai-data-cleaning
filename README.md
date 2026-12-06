@@ -14,7 +14,7 @@
 ├── styles.css              # 网页样式
 ├── app.js                  # 网页交互与系统语言自动切换
 ├── favicon.svg             # 蓝色星星标签页图标
-├── ai-data-cleaning-extension-v2.zip  # 网页下载用的插件包（Shadow DOM 上传清洗修复版）
+├── ai-data-cleaning-extension-v3.zip  # 网页下载用的插件包（所有文字类文件都清洗）
 ├── extension/              # Chrome MV3 插件
 │   ├── manifest.json
 │   ├── background.js

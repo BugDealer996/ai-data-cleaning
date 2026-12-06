@@ -18,9 +18,18 @@ window.AITidySites.conversationId = function () { return 'harness'; };
 <script>
 (function () {
   var raw = '你好，谢谢。\u200b这是  一段需要清洗的\u00a0测试文本。\n\n\n\n第二行  内容。';
+  var cleanRaw = 'def main():\n    return 1\n';
+  var latexRaw = '\\documentclass{article}\n\\begin{document}\nHello\n\\end{document}\n';
+  var notebookRaw = '{"cells":[{"cell_type":"code","source":["print(1)"]}],"metadata":{}}\n';
   var file = new File([raw], 'noise.txt', { type: 'text/plain', lastModified: 1 });
+  var pyFile = new File([cleanRaw], 'clean.py', { type: 'text/x-python', lastModified: 2 });
+  var texFile = new File([latexRaw], 'clean.tex', { type: 'application/x-tex', lastModified: 3 });
+  var ipynbFile = new File([notebookRaw], 'clean.ipynb', { type: 'application/json', lastModified: 4 });
   var dt = new DataTransfer();
   dt.items.add(file);
+  dt.items.add(pyFile);
+  dt.items.add(texFile);
+  dt.items.add(ipynbFile);
   var input = document.getElementById('file');
   input.files = dt.files;
   input.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
@@ -34,6 +43,7 @@ window.AITidySites.conversationId = function () { return 'harness'; };
       hasZWSP: firstText.indexOf('\u200b') >= 0,
       hasNBSP: firstText.indexOf('\u00a0') >= 0,
       records: history.length,
+      sourceNames: history.map(function (r) { return r.fileName || ''; }),
       saved: history.reduce(function (n, r) { return n + (r.savedTokens || 0); }, 0)
     });
   }, 1500);

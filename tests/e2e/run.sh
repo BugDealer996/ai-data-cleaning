@@ -33,10 +33,14 @@ print(html.unescape(m.group(1)))
   python3 -c '
 import json, sys
 d = json.loads(sys.argv[1])
-assert d["records"] >= 1, "no cleanup record"
+assert d["records"] >= 2, "text-like files were not all cleaned"
 assert d["saved"] > 0, "no tokens saved"
 assert not d["hasZWSP"], "zero-width space survived"
 assert not d["hasNBSP"], "non-breaking space survived"
+expected = set(["clean.py", "clean.tex", "clean.ipynb"])
+if any(name.startswith("shadow-") for name in d["sourceNames"]):
+    expected = set(["shadow-clean.py"])
+assert expected.issubset(set(d["sourceNames"])), "code/latex/notebook files were not cleaned: %r" % d["sourceNames"]
 ' "$result"
 done
 

@@ -19,9 +19,12 @@ window.AITidySites.conversationId = function () { return 'harness-shadow'; };
   shadow.innerHTML = '<input type="file" id="file">';
   var input = shadow.getElementById('file');
   var raw = '你好，谢谢。\u200b这是  一段需要清洗的\u00a0影子上传测试。\n\n\n\n第二行  内容。';
+  var cleanRaw = 'def main():\n    return 1\n';
   var file = new File([raw], 'shadow-noise.txt', { type: 'text/plain', lastModified: 1 });
+  var pyFile = new File([cleanRaw], 'shadow-clean.py', { type: 'text/x-python', lastModified: 2 });
   var dt = new DataTransfer();
   dt.items.add(file);
+  dt.items.add(pyFile);
   input.files = dt.files;
   input.dispatchEvent(new Event('change', { bubbles: true, composed: true, cancelable: true }));
   setTimeout(async function () {
@@ -35,6 +38,7 @@ window.AITidySites.conversationId = function () { return 'harness-shadow'; };
       hasZWSP: firstText.indexOf('\u200b') >= 0,
       hasNBSP: firstText.indexOf('\u00a0') >= 0,
       records: history.length,
+      sourceNames: history.map(function (r) { return r.fileName || ''; }),
       saved: history.reduce(function (n, r) { return n + (r.savedTokens || 0); }, 0)
     });
   }, 1500);

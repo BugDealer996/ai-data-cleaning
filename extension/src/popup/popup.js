@@ -112,7 +112,8 @@
         ? ' / ' + String(record.conversationId).slice(0, 8) : '';
       name.textContent = site + conv;
       var saved = document.createElement('span');
-      saved.textContent = '−' + (record.savedTokens || 0).toLocaleString();
+      var savedValue = Number(record.savedTokens) || 0;
+      saved.textContent = savedValue > 0 ? '−' + savedValue.toLocaleString() : '0';
       row.appendChild(name);
       row.appendChild(saved);
 
@@ -132,7 +133,9 @@
   function load() {
     storage.getHistory().then(function (all) {
       var records = all.filter(function (r) { return r.source !== 'demo'; });
-      document.getElementById('savedTokens').textContent = storage.totals(records).savedTokens.toLocaleString();
+      // The big number is the number of cleanups (the label says "次清洗"),
+      // not the saved-token total. This matches what users expect to see.
+      document.getElementById('savedTokens').textContent = String(records.length);
 
       var box = document.getElementById('siteList');
       var section = document.getElementById('siteSection');

@@ -118,8 +118,8 @@
   }
 
   function addRecord(record) {
-    // A "−0" entry is noise, not a saving. Never persist it.
-    if (!(Number(record.savedTokens) > 0)) return Promise.resolve(null);
+    // Zero-saving text files are still cleanups. Keep the record; the popup
+    // formats 0 as "0" instead of "−0" so no negative-zero noise is shown.
     var sig = recordSignature(record);
     return enqueue(function () {
       var now = Date.now();

@@ -256,9 +256,8 @@
           var cleaned = cleaner.cleanText(raw);
           if (!cleaned.trim()) return;
           var stats = tokenizer.estimateSaving(raw, cleaned);
-          // Nothing was actually saved: keep the user's original file and do
-          // not write a "−0" record or rename it to .txt for no reason.
-          if (!(stats.savedTokens > 0)) return;
+          // Previous behaviour: every text-like file is cleaned and replaced.
+          // A clean file simply saves 0 tokens — it is still a completed cleanup.
           totalSaved += stats.savedTokens;
           output[index] = new File([cleaned], baseName(file.name) + '.txt', { type: 'text/plain' });
           recordCleanup('upload', raw, cleaned, stats, {
