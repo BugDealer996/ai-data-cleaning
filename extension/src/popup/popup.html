@@ -39,8 +39,14 @@
 
   <hr />
   <div class="actions">
-    <button id="clearBtn" type="button" data-i18n="clear">清空记录</button>
-    <a href="https://bugdealer996.github.io/ai-data-cleaning/" target="_blank" rel="noopener" data-i18n="website">查看介绍网页</a>
+    <button id="clearBtn" class="bubble-btn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/></svg>
+      <span data-i18n="clear">清空记录</span>
+    </button>
+    <a class="bubble-btn" href="https://bugdealer996.github.io/ai-data-cleaning/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+      <span data-i18n="website">查看介绍网页</span>
+    </a>
   </div>
 
   <script src="../shared/cleaner.js"></script>
