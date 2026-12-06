@@ -82,6 +82,136 @@
     return text.length / tags.length < 220;
   }
 
+  /** Rough guard so prose-only rules never rewrite source code. */
+  function looksLikeCode(text) {
+    var sample = String(text || '').slice(0, 4000);
+    if (/^\s*(?:def|function|class|import|from|package|#include|using|namespace|public|private|static)\b/m.test(sample)) return true;
+    if (/\b(?:const|let|var)\s+\w+\s*=|=>|::/.test(sample)) return true;
+    if (/[{};]\s*$/m.test(sample)) return true;
+    return false;
+  }
+
+  /** Strip Markdown presentation markers but keep every visible word. */
+  function stripMarkdownNoise(text) {
+    var source = String(text || '');
+    if (looksLikeCode(source)) return source;
+    return source
+      .replace(/^\s*```[^\n]*\s*$/gm, '')
+      .replace(/^#{1,6}\s+/gm, '')
+      .replace(/^>\s?/gm, '')
+      .replace(/^\s*(?:[-*_]\s*){3,}\s*$/gm, '')
+      .replace(/`([^`\n]+)`/g, '$1')
+      .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+      .replace(/__([^_\n]+)__/g, '$1');
+  }
+
+  var TRACKING_PARAM_RE = /^(?:utm_|fbclid$|gclid$|igshid$|mc_cid$|mc_eid$|ref$|ref_src$|source$|spm$)/i;
+
+  /** Remove tracking query params from URLs without decoding or rewriting them. */
+  function stripUrlTracking(text) {
+    return String(text || '').replace(/https?:\/\/[^\s<>"')]+/g, function (url) {
+      var hashAt = url.indexOf('#');
+      var hash = hashAt >= 0 ? url.slice(hashAt) : '';
+      var main = hashAt >= 0 ? url.slice(0, hashAt) : url;
+      var queryAt = main.indexOf('?');
+      if (queryAt < 0) return url;
+      var base = main.slice(0, queryAt);
+      var pairs = main.slice(queryAt + 1).split('&');
+      var kept = pairs.filter(function (pair) {
+        return !TRACKING_PARAM_RE.test(pair.split('=')[0]);
+      });
+      if (kept.length === pairs.length) return url;
+      return base + (kept.length ? '?' + kept.join('&') : '') + hash;
+    });
+  }
+
+  function isPageNumberLine(line) {
+    return /^\d{1,4}$/.test(line) ||
+      /^page\s+\d+\s*(?:of|\/)\s*\d+$/i.test(line) ||
+      /^\d+\s*\/\s*\d+$/.test(line);
+  }
+
+  function pageFurnitureCounts(text) {
+    var pages = String(text || '').split(/\n{2,}/);
+    var pageCounts = {};
+    var totalCounts = {};
+    pages.forEach(function (page) {
+      var seen = {};
+      page.split('\n').forEach(function (line) {
+        var key = line.trim();
+        if (!key || key.length > 80 || isPageNumberLine(key)) return;
+        totalCounts[key] = (totalCounts[key] || 0) + 1;
+        seen[key] = true;
+      });
+      Object.keys(seen).forEach(function (key) { pageCounts[key] = (pageCounts[key] || 0) + 1; });
+    });
+    return { pages: pages, pageCounts: pageCounts, totalCounts: totalCounts };
+  }
+
+  function repeatedFurnitureThreshold(pageCount) {
+    return Math.max(2, Math.ceil(pageCount * 0.6));
+  }
+
+  /** Drop page numbers, repeated running headers/footers and empty pages. */
+  function stripRepeatedBoilerplate(text) {
+    var source = String(text || '');
+    var info = pageFurnitureCounts(source);
+    var pages = info.pages;
+    var threshold = repeatedFurnitureThreshold(pages.length);
+
+    if (pages.length < 3) {
+      var lineCounts = {};
+      source.split('\n').forEach(function (line) {
+        var key = line.trim();
+        if (key) lineCounts[key] = (lineCounts[key] || 0) + 1;
+      });
+      return source.split('\n').filter(function (line) {
+        var key = line.trim();
+        return !key || !isPageNumberLine(key) || lineCounts[key] < 2;
+      }).join('\n');
+    }
+
+    // Blank-line-separated prose is not a paginated document. Only apply
+    // cross-page rules when most chunks have several lines or page numbers.
+    var substantive = pages.filter(function (page) {
+      return page.split('\n').filter(function (line) { return line.trim(); }).length >= 2;
+    }).length;
+    var hasPageNumbers = /^\s*(?:\d{1,4}|page\s+\d+\s*(?:of|\/)\s*\d+|\d+\s*\/\s*\d+)\s*$/mi.test(source);
+    if (!hasPageNumbers && substantive < Math.max(2, Math.ceil(pages.length * 0.6))) {
+      return source;
+    }
+
+    var repeated = {};
+    Object.keys(info.pageCounts).forEach(function (key) {
+      if (info.pageCounts[key] >= threshold) repeated[key] = true;
+    });
+
+    var keptOnce = {};
+    var outPages = pages.map(function (page) {
+      var kept = page.split('\n').filter(function (line) {
+        var key = line.trim();
+        if (!key) return true;
+        if (isPageNumberLine(key)) return false;
+        if (repeated[key]) {
+          if (keptOnce[key]) return false;
+          keptOnce[key] = true;
+        }
+        return true;
+      });
+      return kept.join('\n').replace(/^\n+|\n+$/g, '');
+    });
+    return outPages.filter(function (page) { return page.trim(); }).join('\n\n');
+  }
+
+  /** Collapse long horizontal runs while preserving leading indentation. */
+  function collapseInnerWhitespace(text) {
+    var source = String(text || '');
+    if (looksLikeCode(source)) return source;
+    return source.replace(/^([ \t]*)(.*)$/gm, function (_, indent, rest) {
+      return indent + rest.replace(/[ \t]{3,}/g, ' ');
+    });
+  }
+
   /**
    * Remove invisible noise from text.
    * @param {string} raw
@@ -103,6 +233,14 @@
       .replace(VARIATION_SELECTOR_RE, '')
       .replace(EXOTIC_SPACE_RE, ' ')
       .replace(LINE_SEPARATOR_RE, '\n');
+
+    // Conservative, lossless-by-design reductions. Code-like text is skipped.
+    if (opts.safeCompress !== false) {
+      text = stripMarkdownNoise(text);
+      text = stripUrlTracking(text);
+      text = stripRepeatedBoilerplate(text);
+      text = collapseInnerWhitespace(text);
+    }
 
     // Trailing spaces on each line are almost never meaningful.
     text = text.replace(/[\t ]+$/gm, '');
@@ -155,7 +293,8 @@
     var opts = options || {};
     var counts = {
       zeroWidth: 0, variationSelectors: 0, exoticSpaces: 0,
-      lineSeparators: 0, trailingSpaces: 0, blankLines: 0, htmlTags: 0
+      lineSeparators: 0, trailingSpaces: 0, blankLines: 0, htmlTags: 0,
+      whitespace: 0, markdown: 0, boilerplate: 0, urlParams: 0, blankPages: 0
     };
     var spots = [];
 
@@ -181,6 +320,24 @@
     counts.blankLines = scan('blank', /\n{3,}/g);
     if (opts.html || looksLikeHtml(text)) {
       counts.htmlTags = scan('html', /<\/?[a-zA-Z][^>]*>/g);
+    }
+
+    if (opts.safeCompress !== false) {
+      if (!looksLikeCode(text)) {
+        counts.whitespace = scan('white', /[ \t]{3,}/g);
+        counts.markdown = scan('md', /(^#{1,6}\s+|^\s*```[^\n]*|`[^`\n]+`|\*\*[^*\n]+\*\*|__[^_\n]+__|^\s*(?:[-*_]\s*){3,}$)/gm);
+      }
+      counts.urlParams = scan('url', /[?&](?:utm_[^=&#\s]+|fbclid|gclid|igshid|mc_cid|mc_eid|ref|ref_src|source|spm)=/gi);
+      counts.boilerplate = scan('boiler', /^\s*(?:\d{1,4}|page\s+\d+\s*(?:of|\/)\s*\d+|\d+\s*\/\s*\d+)\s*$/gmi);
+      var pageParts = text.split(/\n{2,}/);
+      counts.blankPages = pageParts.filter(function (part) { return !part.trim(); }).length;
+      var furniture = pageFurnitureCounts(text);
+      var threshold = repeatedFurnitureThreshold(furniture.pages.length);
+      Object.keys(furniture.pageCounts).forEach(function (key) {
+        if (furniture.pageCounts[key] >= threshold) {
+          counts.boilerplate += Math.max(0, (furniture.totalCounts[key] || 0) - 1);
+        }
+      });
     }
 
     spots.sort(function (a, b) { return a[1] - b[1]; });

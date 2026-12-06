@@ -71,3 +71,41 @@ test('inspectChanges stores counts and numeric spots, never source text', () => 
   assert.ok(info.spots.every((spot) => spot.length === 3 && typeof spot[1] === 'number' && typeof spot[2] === 'number'));
   assert.ok(!JSON.stringify(info).includes('\u200b'));
 });
+
+test('safe compression collapses long spaces but keeps code intact', () => {
+  assert.equal(cleaner.cleanText('你好   世界'), '你好 世界');
+  const code = 'def f():\n    return "a   b"';
+  assert.equal(cleaner.cleanText(code), code);
+});
+
+test('safe compression strips Markdown presentation marks', () => {
+  assert.equal(cleaner.cleanText('# 标题\n**粗体**和`代码`'), '标题\n粗体和代码');
+});
+
+test('safe compression removes URL tracking params', () => {
+  const raw = '打开 https://example.com/a?utm_source=x&id=1#top 看';
+  assert.equal(cleaner.cleanText(raw), '打开 https://example.com/a?id=1#top 看');
+});
+
+test('safe compression removes repeated page furniture', () => {
+  const raw = [
+    'AIP402TC Coursework', 'Body one', '1',
+    '',
+    'AIP402TC Coursework', 'Body two', '2',
+    '',
+    'AIP402TC Coursework', 'Body three', '3'
+  ].join('\n');
+  const out = cleaner.cleanText(raw);
+  assert.ok(out.includes('Body one'));
+  assert.ok(out.includes('Body two'));
+  assert.ok(out.includes('Body three'));
+  assert.equal((out.match(/AIP402TC Coursework/g) || []).length, 1);
+  assert.ok(!/^\d{1,4}$/m.test(out));
+});
+
+test('inspectChanges counts safe-compression noise', () => {
+  const info = cleaner.inspectChanges('# 标题 **粗** https://x.com/?utm_source=a&id=1');
+  assert.equal(info.counts.markdown, 2);
+  assert.equal(info.counts.urlParams, 1);
+  assert.ok(info.spots.length > 0);
+});

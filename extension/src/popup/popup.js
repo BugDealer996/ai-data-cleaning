@@ -16,7 +16,8 @@
       historyTitle: '最近清洗', historyHint: '时间 · 位置 · 类型',
       srcPaste: '粘贴', srcUpload: '上传', srcInput: '发送前', srcPopup: '弹窗', srcExtension: '插件', srcDemo: '演示',
       zero: '零宽字符', variation: '变体符号', space: '特殊空格', sep: '换行符',
-      trail: '行尾空格', blank: '连续空行', html: 'HTML 标签', chars: '字符'
+      trail: '行尾空格', blank: '连续空行', html: 'HTML 标签', chars: '字符',
+      white: '连续空格', md: 'Markdown 标记', boiler: '页眉页脚/页码', url: '追踪参数', blankpage: '空白页'
     },
     en: {
       title: 'AI Tidy', subtitle: 'Works automatically once installed. No setup needed.',
@@ -26,7 +27,8 @@
       historyTitle: 'Recent cleanups', historyHint: 'time · spot · type',
       srcPaste: 'paste', srcUpload: 'upload', srcInput: 'before send', srcPopup: 'popup', srcExtension: 'extension', srcDemo: 'demo',
       zero: 'zero-width', variation: 'variation', space: 'exotic space', sep: 'line break',
-      trail: 'trailing space', blank: 'blank lines', html: 'HTML tag', chars: 'chars'
+      trail: 'trailing space', blank: 'blank lines', html: 'HTML tag', chars: 'chars',
+      white: 'extra spaces', md: 'Markdown marks', boiler: 'running head/number', url: 'tracking params', blankpage: 'blank page'
     }
   };
 
@@ -44,11 +46,14 @@
   };
   var SPOT_KEYS = {
     zero: 'zero', variation: 'variation', space: 'space',
-    sep: 'sep', trail: 'trail', blank: 'blank', html: 'html'
+    sep: 'sep', trail: 'trail', blank: 'blank', html: 'html',
+    white: 'white', md: 'md', boiler: 'boiler', url: 'url'
   };
   var DETAIL_KEYS = [
     ['zeroWidth', 'zero'], ['variationSelectors', 'variation'], ['exoticSpaces', 'space'],
-    ['lineSeparators', 'sep'], ['trailingSpaces', 'trail'], ['blankLines', 'blank'], ['htmlTags', 'html']
+    ['lineSeparators', 'sep'], ['trailingSpaces', 'trail'], ['blankLines', 'blank'], ['htmlTags', 'html'],
+    ['whitespace', 'white'], ['markdown', 'md'], ['boilerplate', 'boiler'],
+    ['urlParams', 'url'], ['blankPages', 'blankpage']
   ];
 
   function pad(value) { return value < 10 ? '0' + value : String(value); }
