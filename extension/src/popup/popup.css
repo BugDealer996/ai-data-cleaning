@@ -1,99 +1,84 @@
-/* One whole frosted-glass panel, like a mobile bottom sheet.
-   A faint layer of overlapping text sits UNDER the glass so the blur has
-   real content to catch -- that is what makes it read as genuine glass.
-   Colors follow the system natively with light-dark(). */
+/* Clean frosted-glass popup.
+   A Chrome popup has only Chrome's own flat background behind it -- there is no
+   real page content to show through. So the glass effect comes from a soft,
+   smooth light wash underneath + translucency + highlight edge, never fake text.
+   Colors follow the system natively via light-dark(); DeepSeek-toned palette. */
 :root {
   color-scheme: light dark;
 
-  /* Sampled from DeepSeek: neutral near-black text, neutral gray, pure blue. */
   --brand: #4363f5;   --brand: light-dark(#4363f5, #6f8aff);
-  --brand-2: #5b76f7; --brand-2: light-dark(#5b76f7, #8aa2ff);
   --green: #16a265;   --green: light-dark(#16a265, #3ddb91);
   --ink: #0f1115;     --ink: light-dark(#0f1115, #f3f5fb);
   --ink-2: #2f3135;   --ink-2: light-dark(#2f3135, #cfd5e4);
   --muted: #82858b;   --muted: light-dark(#82858b, #9aa4ba);
-  --hair: rgba(15, 17, 21, .08); --hair: light-dark(rgba(15, 17, 21, .08), rgba(255, 255, 255, .12));
+  --hair: rgba(15, 17, 21, .07); --hair: light-dark(rgba(15, 17, 21, .07), rgba(255, 255, 255, .10));
   --scroll: rgba(15, 17, 21, .2); --scroll: light-dark(rgba(15, 17, 21, .2), rgba(255, 255, 255, .22));
 
-  /* The page behind the glass */
-  --page: #eceff5; --page: light-dark(#eceff5, #0e1016);
-  --ghost: rgba(15, 17, 21, .42); --ghost: light-dark(rgba(15, 17, 21, .42), rgba(255, 255, 255, .40));
-  --wash-1: rgba(67, 99, 245, .16); --wash-1: light-dark(rgba(67, 99, 245, .16), rgba(67, 99, 245, .24));
-  --wash-2: rgba(91, 118, 247, .12); --wash-2: light-dark(rgba(91, 118, 247, .12), rgba(91, 118, 247, .18));
+  /* Smooth light wash behind the glass (no text, no pattern). */
+  --page: #f4f6fb; --page: light-dark(#f4f6fb, #12151f);
+  --wash-1: rgba(67, 99, 245, .13); --wash-1: light-dark(rgba(67, 99, 245, .13), rgba(67, 99, 245, .22));
+  --wash-2: rgba(120, 150, 250, .10); --wash-2: light-dark(rgba(120, 150, 250, .10), rgba(120, 150, 250, .16));
 
-  /* The glass itself */
-  --glass-fill: rgba(255, 255, 255, .38); --glass-fill: light-dark(rgba(255, 255, 255, .38), rgba(30, 34, 46, .36));
-  --glass-edge: rgba(255, 255, 255, .75); --glass-edge: light-dark(rgba(255, 255, 255, .75), rgba(255, 255, 255, .16));
-  --glass-top: rgba(255, 255, 255, .9);   --glass-top: light-dark(rgba(255, 255, 255, .9), rgba(255, 255, 255, .16));
-  --glass-shadow: 0 18px 50px rgba(15, 17, 21, .16); --glass-shadow: light-dark(0 18px 50px rgba(15, 17, 21, .16), 0 20px 60px rgba(0, 0, 0, .5));
-  --inner-fill: rgba(255, 255, 255, .38); --inner-fill: light-dark(rgba(255, 255, 255, .38), rgba(255, 255, 255, .05));
-  --inner-edge: rgba(255, 255, 255, .5); --inner-edge: light-dark(rgba(255, 255, 255, .5), rgba(255, 255, 255, .09));
+  /* Glass surfaces: near-white, thin edge, top highlight, soft shadow. */
+  --glass-fill: rgba(255, 255, 255, .58); --glass-fill: light-dark(rgba(255, 255, 255, .58), rgba(28, 33, 48, .52));
+  --glass-edge: rgba(255, 255, 255, .82); --glass-edge: light-dark(rgba(255, 255, 255, .82), rgba(255, 255, 255, .15));
+  --glass-top: rgba(255, 255, 255, .92);   --glass-top: light-dark(rgba(255, 255, 255, .92), rgba(255, 255, 255, .14));
+  --glass-shadow: 0 14px 40px rgba(20, 30, 70, .12); --glass-shadow: light-dark(0 14px 40px rgba(20, 30, 70, .12), 0 16px 44px rgba(0, 0, 0, .42));
+  --inner-fill: rgba(255, 255, 255, .46); --inner-fill: light-dark(rgba(255, 255, 255, .46), rgba(255, 255, 255, .05));
+  --inner-edge: rgba(255, 255, 255, .55); --inner-edge: light-dark(rgba(255, 255, 255, .55), rgba(255, 255, 255, .09));
 
-  --radius: 26px;
-  --radius-sm: 16px;
+  --radius: 24px;
+  --radius-sm: 15px;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 body {
-  position: relative;
   width: 360px; margin: 0; padding: 12px;
   color: var(--ink);
   font: 13px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  min-height: 100%; max-height: 640px; overflow-y: auto;
+  max-height: 640px; overflow-y: auto;
   background:
-    radial-gradient(120% 70% at 8% -6%, var(--wash-1), transparent 60%),
-    radial-gradient(110% 80% at 96% 108%, var(--wash-2), transparent 60%),
+    radial-gradient(120% 70% at 6% -8%, var(--wash-1), transparent 58%),
+    radial-gradient(100% 70% at 100% 106%, var(--wash-2), transparent 55%),
     var(--page);
-  isolation: isolate;
 }
 body::-webkit-scrollbar, .history-list::-webkit-scrollbar { width: 4px; }
 body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 4px; }
 
-/* Normally-typeset text BEHIND the glass, like real page content. The panel
-   blurs it, so it reads as natural frosted glass instead of a watermark. */
-.backdrop-text {
-  position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  padding: 8px 18px; overflow: hidden;
-  color: var(--ghost);
-  font: 13px/1.9 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
-}
-.backdrop-text p { margin: 0 0 14px; }
-
-/* The one big glass panel */
+/* One clean glass sheet */
 .panel {
-  position: relative; z-index: 1;
   padding: 20px;
   border-radius: var(--radius);
   background: var(--glass-fill);
   border: 1px solid var(--glass-edge);
   box-shadow: inset 0 1px 0 var(--glass-top), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
-  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
 }
 
 .head { display: flex; align-items: center; gap: 12px; }
 .mark {
   display: grid; place-items: center; width: 44px; height: 44px; flex: none;
   border-radius: 14px;
-  background: linear-gradient(145deg, var(--brand), var(--brand-2));
+  background: linear-gradient(145deg, var(--brand), #5b76f7);
   color: #fff; font-size: 22px;
-  box-shadow: 0 8px 20px rgba(67, 99, 245, .38), inset 0 1px 0 rgba(255, 255, 255, .5);
+  box-shadow: 0 8px 20px rgba(67, 99, 245, .32), inset 0 1px 0 rgba(255, 255, 255, .45);
 }
 .head-text strong { display: block; font-size: 16px; font-weight: 750; color: var(--ink); }
 .head-text small { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
 
-/* Inner blocks: lighter glass nested inside the big panel. */
+/* Inner blocks: lighter glass nested in the sheet. */
 .metric-card, .status-row, .popup-result, .group, .history-item {
   background: var(--inner-fill);
   border: 1px solid var(--inner-edge);
   border-radius: var(--radius-sm);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
 }
 
 .metric-card {
-  margin: 18px 0 14px; padding: 28px 20px; text-align: center;
+  margin: 18px 0 14px; padding: 26px 20px; text-align: center;
   border-radius: 20px;
 }
 .metric-card strong {
@@ -120,9 +105,9 @@ body::-webkit-scrollbar-thumb, .history-list::-webkit-scrollbar-thumb { backgrou
 }
 .copy-file {
   width: 100%; margin-top: 8px; padding: 9px; border: 1px solid var(--glass-edge); border-radius: 12px;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  background: linear-gradient(135deg, var(--brand), #5b76f7);
   color: #fff; font-size: 11px; font-weight: 700; cursor: pointer;
-  box-shadow: 0 6px 18px rgba(67, 99, 245, .30);
+  box-shadow: 0 6px 18px rgba(67, 99, 245, .28);
 }
 
 .site-section { margin-top: 14px; }
