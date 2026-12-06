@@ -12,7 +12,7 @@
       title: 'AI Tidy 数据清洗', subtitle: '装上就自动工作，你不用做任何设置',
       metricLabel: '次清洗已帮你省下 token', status: '正常粘贴或上传就行，我会自动清洗 · 点击可选文件',
       copyResult: '复制结果', clear: '清空记录', website: '查看介绍网页',
-      parsing: '解析中…', fileFail: '无法解析，请换一个文件',
+      parsing: '解析中…', fileFail: '无法解析，请换一个文件', noSaving: '没有可节省 token 的改动',
       historyTitle: '最近清洗', historyHint: '时间 · 位置 · 类型',
       srcPaste: '粘贴', srcUpload: '上传', srcInput: '发送前', srcPopup: '弹窗', srcExtension: '插件', srcDemo: '演示',
       zero: '零宽字符', variation: '变体符号', space: '特殊空格', sep: '换行符',
@@ -23,7 +23,7 @@
       title: 'AI Tidy', subtitle: 'Works automatically once installed. No setup needed.',
       metricLabel: 'cleanups have saved you tokens', status: 'Just paste or upload — I clean it for you · click to choose a file',
       copyResult: 'Copy result', clear: 'Clear history', website: 'View website',
-      parsing: 'Parsing…', fileFail: 'Could not read this file',
+      parsing: 'Parsing…', fileFail: 'Could not read this file', noSaving: 'No token-saving changes found',
       historyTitle: 'Recent cleanups', historyHint: 'time · spot · type',
       srcPaste: 'paste', srcUpload: 'upload', srcInput: 'before send', srcPopup: 'popup', srcExtension: 'extension', srcDemo: 'demo',
       zero: 'zero-width', variation: 'variation', space: 'exotic space', sep: 'line break',
@@ -188,6 +188,7 @@
         if (!cleaned.trim()) { popupResult.textContent = t.fileFail; return; }
         lastCleaned = cleaned;
         var stats = tokenizer.estimateSaving(parsed.text || '', cleaned);
+        if (!(stats.savedTokens > 0)) { popupResult.textContent = t.noSaving; return; }
         var chars = cleaner.diffStats ? cleaner.diffStats(parsed.text || '', cleaned) : { removedChars: 0 };
         var inspect = cleaner.inspectChanges ? cleaner.inspectChanges(parsed.text || '') : { counts: {}, spots: [] };
         popupResult.textContent = '−' + stats.savedTokens + ' tokens · ' + cleaned.slice(0, 100);

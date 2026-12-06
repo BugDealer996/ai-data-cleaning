@@ -15,6 +15,30 @@
   // Records contain only IDs and small numbers – never the cleaned or original text.
   // 200 entries is roughly a few dozen KB, so long-term use stays lightweight.
   var MAX_RECORDS = 200;
+  // One picker action can fire input+change+drops and both extensions may
+  // observe it. Collapse identical records inside this window so the popup
+  // never shows the same cleanup twice.
+  var DEDUPE_MS = 2000;
+  var recentRecords = [];
+  // chrome.storage.local reads and writes are async. Two concurrent
+  // addRecord() calls used to read the same array and overwrite each other —
+  // that is why records kept disappearing. All mutations now run in one queue.
+  var writeQueue = Promise.resolve();
+
+  function enqueue(task) {
+    var result = writeQueue.then(task, task);
+    writeQueue = result.catch(function () {});
+    return result;
+  }
+
+  function recordSignature(record) {
+    return [
+      record.source || '', record.siteId || '', record.conversationId || '',
+      record.fileName || '', record.savedTokens || 0, record.removedChars || 0,
+      JSON.stringify(record.details || {}),
+      JSON.stringify((record.spots || []).slice(0, 4))
+    ].join('|');
+  }
 
   var DEFAULT_SETTINGS = {
     enabled: true,
@@ -94,19 +118,31 @@
   }
 
   function addRecord(record) {
-    return getHistory().then(function (history) {
-      var next = Object.assign({}, record, {
-        id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7),
-        timestamp: record.timestamp || Date.now()
-      });
-      return write(HISTORY_KEY, [next].concat(history).slice(0, MAX_RECORDS)).then(function () {
-        return next;
+    // A "−0" entry is noise, not a saving. Never persist it.
+    if (!(Number(record.savedTokens) > 0)) return Promise.resolve(null);
+    var sig = recordSignature(record);
+    return enqueue(function () {
+      var now = Date.now();
+      recentRecords = recentRecords.filter(function (r) { return now - r.at < DEDUPE_MS; });
+      if (recentRecords.some(function (r) { return r.sig === sig; })) return null;
+      recentRecords.push({ sig: sig, at: now });
+      return getHistory().then(function (history) {
+        var next = Object.assign({}, record, {
+          id: String(now) + '-' + Math.random().toString(36).slice(2, 7),
+          timestamp: record.timestamp || now
+        });
+        return write(HISTORY_KEY, [next].concat(history).slice(0, MAX_RECORDS)).then(function () {
+          return next;
+        });
       });
     });
   }
 
   function clearHistory() {
-    return write(HISTORY_KEY, []);
+    return enqueue(function () {
+      recentRecords = [];
+      return write(HISTORY_KEY, []);
+    });
   }
 
   /** Aggregate records into site -> conversation groups. */

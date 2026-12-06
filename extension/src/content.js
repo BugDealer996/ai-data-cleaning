@@ -140,6 +140,24 @@
   /* ---------- File upload cleaning ---------- */
 
   var processingUploads = false;
+  // React/Shadow DOM can re-dispatch the same picker action several times.
+  // Without this, one upload produces two identical history records.
+  var lastFileBatch = { sig: '', at: 0 };
+
+  function batchSignature(list) {
+    return (list || []).map(function (f) {
+      return (f && f.name || '') + '|' + (f && f.size || 0) + '|' + (f && f.lastModified || 0);
+    }).join(';');
+  }
+
+  function isFreshBatch(list) {
+    var sig = batchSignature(list);
+    var now = Date.now();
+    if (sig === lastFileBatch.sig && now - lastFileBatch.at < 2000) return false;
+    lastFileBatch.sig = sig;
+    lastFileBatch.at = now;
+    return true;
+  }
 
   function fileWorkerSrc() {
     if (typeof chrome === 'undefined' || !chrome.runtime || !chrome.runtime.getURL) return '';
@@ -196,6 +214,9 @@
           var cleaned = cleaner.cleanText(raw);
           if (!cleaned.trim()) return;
           var stats = tokenizer.estimateSaving(raw, cleaned);
+          // Nothing was actually saved: keep the user's original file and do
+          // not write a "−0" record or rename it to .txt for no reason.
+          if (!(stats.savedTokens > 0)) return;
           totalSaved += stats.savedTokens;
           output[index] = new File([cleaned], baseName(file.name) + '.txt', { type: 'text/plain' });
           recordCleanup('upload', raw, cleaned, stats, {
@@ -230,6 +251,7 @@
 
     var original = Array.prototype.slice.call(input.files);
     if (!original.some(function (f) { return fileParser.isSupported(f.name); })) return;
+    if (!isFreshBatch(original)) return;
 
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -254,6 +276,7 @@
     if (!dt || !dt.files || !dt.files.length) return;
     var original = Array.prototype.slice.call(dt.files);
     if (!original.some(function (f) { return fileParser.isSupported(f.name); })) return;
+    if (!isFreshBatch(original)) return;
 
     event.preventDefault();
     event.stopImmediatePropagation();
