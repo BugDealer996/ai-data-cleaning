@@ -72,33 +72,38 @@
       : 'Cleaned · saved ~' + saved + ' tokens';
   }
 
+  // Follow the system theme via CSSOM. Writing inline styles is allowed even
+  // on sites with a strict Content-Security-Policy.
+  function toastColors() {
+    var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return dark
+      ? { bg: 'rgba(28,34,54,.72)', border: 'rgba(255,255,255,.16)', color: '#f2f4fb', shadow: '0 10px 30px rgba(0,0,0,.36)' }
+      : { bg: 'rgba(255,255,255,.72)', border: 'rgba(255,255,255,.9)', color: '#1c2230', shadow: '0 10px 30px rgba(40,60,120,.18)' };
+  }
+
   function showToast(saved) {
     if (!settings.showToast) return;
     var old = document.getElementById('aitidy-toast');
     if (old) old.remove();
 
     var box = document.createElement('div');
+    var c = toastColors();
     box.id = 'aitidy-toast';
     box.textContent = toastText(saved);
     box.setAttribute('role', 'status');
     box.style.cssText = [
-      'position:fixed',
-      'right:18px',
-      'bottom:18px',
-      'z-index:2147483647',
-      'padding:8px 12px',
-      'border-radius:10px',
-      'border:1px solid rgba(120,140,255,.35)',
-      'background:rgba(20,28,48,.92)',
-      'color:#fff',
+      'position:fixed', 'right:18px', 'bottom:18px', 'z-index:2147483647',
+      'padding:10px 14px', 'border-radius:12px',
       'font:12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
-      'box-shadow:0 8px 24px rgba(0,0,0,.18)',
-      'pointer-events:none',
-      'transition:opacity .25s ease'
+      'background:' + c.bg, 'border:1px solid ' + c.border, 'color:' + c.color,
+      'box-shadow:' + c.shadow,
+      '-webkit-backdrop-filter:blur(18px) saturate(160%)', 'backdrop-filter:blur(18px) saturate(160%)',
+      'pointer-events:none', 'opacity:0', 'transition:opacity .25s ease'
     ].join(';');
 
-    document.body.appendChild(box);
+    (document.body || document.documentElement).appendChild(box);
     requestAnimationFrame(function () {
+      box.style.opacity = '1';
       setTimeout(function () {
         box.style.opacity = '0';
         setTimeout(function () { if (box.parentNode) box.remove(); }, 300);
